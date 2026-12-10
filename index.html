@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Hormèse Coach</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -14,8 +15,8 @@
     .sub { color: #9ca3af; font-size: 0.9rem; margin-top: 2px; }
 
     .links { display: flex; flex-wrap: wrap; gap: 8px; }
-    .links a { text-decoration: none; color: #f9fafb; background: #374151; padding: 9px 13px; border-radius: 10px; font-size: 0.9rem; }
-    .links a:hover { background: #4b5563; }
+    .links a { text-decoration: none; color: #052e16; background: #22c55e; padding: 9px 13px; border-radius: 10px; font-size: 0.9rem; }
+    .links a:hover { background: #16a34a; }
 
     .panel { background: #1f2937; border-radius: 14px; padding: 18px; margin-bottom: 18px; }
     .panel-title { font-size: 1.05rem; margin-bottom: 12px; color: #93c5fd; }
@@ -63,9 +64,7 @@
       <div class="sub">30–40 min du lundi au vendredi • Week-end tranquille • 2–3 reps de marge</div>
     </div>
     <div class="links">
-      <a href="x-apple-health://">Santé iPhone</a>
-      <a href="fitnessapp://">Apple Watch</a>
-      <a href="renpho://">Renpho</a>
+      <a href="shortcuts://run-shortcut?name=HormeseSync">Importer Santé / Renpho</a>
     </div>
   </div>
 
@@ -118,13 +117,13 @@
   <script>
     const EXOS = {
       treadmill_A: {
-        img: "tapisdecourse.png",
+        img: "tapis de course.png",
         title: "Tapis fractionné (20 min)",
         dose: "6 à 7 cycles : 2 min à 6 km/h + 1 min à 12 km/h",
         tip: "Pic court et net, puis retour souple. Garde toujours de la marge sur le souffle."
       },
       treadmill_B: {
-        img: "tapisdecourse.png",
+        img: "tapis de course.png",
         title: "Tapis doux ou pente (20 min)",
         dose: "6–7 km/h avec légère pente (2 à 4 %)",
         tip: "Parfait quand les jambes sont un peu lourdes ou que la journée s'annonce chargée."
@@ -203,6 +202,27 @@
       done: {},
       health: { sommeil: 7.5, fc: 58, poids: 87.0 }
     };
+
+    function readUrlParams() {
+      const p = new URLSearchParams(window.location.search);
+      let updated = false;
+      if (p.has("sommeil")) {
+        const val = parseFloat(p.get("sommeil").replace(",", "."));
+        if (!isNaN(val)) { data.health.sommeil = val; updated = true; }
+      }
+      if (p.has("fc")) {
+        const val = parseInt(p.get("fc"), 10);
+        if (!isNaN(val)) { data.health.fc = val; updated = true; }
+      }
+      if (p.has("poids")) {
+        const val = parseFloat(p.get("poids").replace(",", "."));
+        if (!isNaN(val)) { data.health.poids = val; updated = true; }
+      }
+      if (updated) {
+        save();
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    }
 
     function save() {
       localStorage.setItem("hormese_simple_v1", JSON.stringify(data));
@@ -336,6 +356,7 @@
       drawClock();
     }
 
+    readUrlParams();
     renderAll();
   </script>
 </body>
