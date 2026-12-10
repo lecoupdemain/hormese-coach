@@ -230,6 +230,536 @@ details summary{cursor:pointer;color:#93c5fd;padding:6px 0}
 
 <script>
 const EXOS = {
+  treadmill_A:{img:"tapisdecourse.png",fallbackImg:"tapis de course.png",title:"Tapis fractionné (20 min)",dose:"6 à 7 cycles : 2 min à 6 km/h + 1 min à 12 km/h",tip:"Pic court et net, puis retour souple. Garde toujours de la marge sur le souffle.",tapis:true},
+  treadmill_B:{img:"tapisdecourse.png",fallbackImg:"tapis de course.png",title:"Tapis doux ou pente (20 min)",dose:"6–7 km/h avec légère pente (2 à 4 %)",tip:"Parfait quand les jambes sont lourdes ou que la journée s'annonce chargée.",tapis:true},
+  squat:{img:"squat.png",title:"Squat barre dans la cage",dose:"3 séries × 8 reps • Repos 1m30",tip:"Dos droit, fesses en arrière, descente maîtrisée, 2–3 reps en réserve.",load:true},
+  bench:{img:"bench.png",title:"Développé couché sur banc",dose:"3 séries × 8 reps • Repos 1m30",tip:"Barre vers le milieu de la poitrine, coudes un peu rentrés, mouvement propre.",load:true},
+  landmine:{img:"landmine.png",title:"Tirage au landmine",dose:"3 séries × 10 reps • Repos 1m30",tip:"Buste penché, dos neutre, tire vers le bas du sternum en serrant le dos.",load:true},
+  pulldown:{img:"pulldown.png",title:"Tirage poulie haute",dose:"3 séries × 10 reps • Repos 1m30",tip:"Tire la barre vers le haut de la poitrine sans balancer le buste.",load:true},
+  kettlebell:{img:"kettlebell.png",title:"Swing kettlebell (8 kg)",dose:"3 séries × 12 à 15 reps • Repos 1 min",tip:"Impulsion sèche des hanches, bras détendus, mouvement vif mais propre.",load:true},
+  pushups:{img:"pushups.png",title:"Pompes sur poignées",dose:"3 séries × 8 à 12 reps • Repos 1 min",tip:"Corps gainé, poignets neutres, sans aller jusqu'à l'échec."},
+  curl:{img:"curl.png",title:"Curl barre EZ",dose:"3 séries × 10 reps • Repos 1 min",tip:"Coudes fixes près du corps, charge modérée, descente contrôlée.",load:true},
+  plank:{img:"plank.png",title:"Gainage planche",dose:"3 × 30 sec • Repos 45 sec",tip:"Abdos et fessiers engagés, bassin aligné, respiration calme."}
+};
+const SEANCES = {
+  A:{titre:"Jour A — Coup de fouet & renfo ciblé (35–40 min)",items:["treadmill_A","squat","bench","landmine","plank"]},
+  B:{titre:"Jour B — Dose légère & mobilité (30 min)",items:["treadmill_B","kettlebell","pushups","curl","plank"]},
+  OFF:{titre:"Repos / Off — L'adaptation se fait maintenant",items:[]}
+};
+const CATS = ["Principes de l'hormèse","Récupération et sommeil","Technique des mouvements"];
+const DEFAULT_VIDEOS = [
+  {title:"Hormèse : stress court, dose utile",url:"https://www.youtube.com/results?search_query=hormèse+stress+bénéfique+entraînement",cat:CATS[0],note:"Distinguer la bonne dose du surmenage."},
+  {title:"Récupération et sommeil du sportif",url:"https://www.youtube.com/results?search_query=sommeil+récupération+musculation",cat:CATS[1],note:"Repère les conseils sur la durée et la régularité."},
+  {title:"Technique du squat",url:"https://www.youtube.com/results?search_query=technique+squat+barre",cat:CATS[2],note:"Observe la position du dos et la profondeur."},
+  {title:"Technique du développé couché",url:"https://www.youtube.com/results?search_query=technique+développé+couché",cat:CATS[2],note:"Observe le trajet de la barre et les coudes."}
+];
+const KEY = "hormese_coach_v2", OLD_KEY = "hormese_simple_v1";
+const JOURS = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+const DEF = {
+  day:0, modes:["A","B","A","B","A","OFF","OFF"], done:{}, loads:{},
+  health:{sommeil:7.5,fc:58,poids:87.0,hrv:"",ressenti:""},
+  hist:{}, g:{xp:0,badges:{},awarded:{},daily:{}}, videos:DEFAULT_VIDEOS, th:{sg:7,fg:65,so:6}
+};
+
+/* ---------- Dates ---------- */
+const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function weekDates(){
+  const n = new Date(), off = n.getDay()===0 ? 6 : n.getDay()-1;
+  return JOURS.map((_,i)=>{const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-off+i);return iso(d);});
+}
+const todayIdx = () => {const g=new Date().getDay();return g===0?6:g-1;};
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Stockage ---------- */
+let storeOK = true;
+function load(){
+  let d = null;
+  try{
+    d = JSON.parse(localStorage.getItem(KEY));
+    if(!d){
+      const old = JSON.parse(localStorage.getItem(OLD_KEY));
+      if(old) d = {modes:old.modes, health:old.health};
+    }
+  }catch(e){ storeOK = false; }
+  d = d || {};
+  const out = JSON.parse(JSON.stringify(DEF));
+  Object.keys(out).forEach(k=>{ if(d[k]!==undefined && d[k]!==null) out[k] = (typeof out[k]==="object" && !Array.isArray(out[k])) ? Object.assign(out[k], d[k]) : d[k]; });
+  out.day = todayIdx();
+  return out;
+}
+let data = load();
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch(e){ document.getElementById("storeWarn").style.display="block"; }
+}
+
+/* ---------- Paramètres URL (Raccourcis) ---------- */
+function readUrlParams(){
+  const p = new URLSearchParams(window.location.search); let up = false;
+  const num = (k,f) => { if(p.has(k)){ const v=f(p.get(k).replace(",",".")); if(!isNaN(v)){data.health[k]=v;up=true;} } };
+  num("sommeil",parseFloat); num("fc",v=>parseInt(v,10)); num("poids",parseFloat); num("hrv",v=>parseInt(v,10));
+  if(up){ snapshotHealth(); if(data.health.sommeil>=8) unlock("sleep"); save(); history.replaceState({},document.title,window.location.pathname); }
+}
+function snapshotHealth(){
+  data.hist[iso(new Date())] = Object.assign({}, data.health);
+}
+
+/* ---------- Santé / feu tricolore ---------- */
+function level(){
+  const h=data.health, t=data.th; let l=0;
+  if(h.sommeil<t.sg || h.fc>t.fg) l=1;
+  if(h.sommeil<t.so) l=2;
+  const r=parseInt(h.ressenti,10);
+  if(r===1) l=2; else if(r===2) l=Math.max(l,1);
+  return l;
+}
+function recoMode(){ return ["A","B","OFF"][level()]; }
+function updateHealth(){
+  const g = id => document.getElementById(id).value;
+  const f = (id,def) => { const v=parseFloat(g(id).replace(",",".")); return isNaN(v)?def:v; };
+  data.health.sommeil = f("sommeil", data.health.sommeil);
+  data.health.fc = f("fc", data.health.fc);
+  data.health.poids = f("poids", data.health.poids);
+  data.health.hrv = g("hrv")==="" ? "" : f("hrv","");
+  data.health.ressenti = g("ressenti");
+  snapshotHealth(); save(); renderVerdict();
+}
+function renderVerdict(){
+  const h=data.health, set=(id,v)=>document.getElementById(id).value=v;
+  set("sommeil",h.sommeil); set("fc",h.fc); set("poids",h.poids); set("hrv",h.hrv); set("ressenti",h.ressenti);
+  const v=document.getElementById("verdict"), l=level();
+  const C=["#22c55e","#f59e0b","#ef4444"];
+  const M=["🟢 Feu vert : batteries pleines ! Le Jour A est de sortie si l'envie est là.",
+           "🟠 Feu orange : dose légère du jour. Le Jour B est ton allié.",
+           "🔴 Feu rouge : on lève le pied. Repos ou marche tranquille, zéro culpabilité."];
+  v.style.borderLeftColor=C[l]; v.textContent=M[l];
+  const b=document.getElementById("applyReco"), r=recoMode();
+  b.textContent = "Appliquer la reco à aujourd'hui : " + {A:"Jour A",B:"Jour B léger",OFF:"Repos"}[r];
+  document.getElementById("t-sg").value=data.th.sg; document.getElementById("t-fg").value=data.th.fg; document.getElementById("t-so").value=data.th.so;
+}
+function applyReco(){ data.modes[todayIdx()] = recoMode(); data.day = todayIdx(); save(); renderAll(); }
+function saveThresholds(){
+  const f=id=>parseFloat(document.getElementById(id).value);
+  if(!isNaN(f("t-sg"))) data.th.sg=f("t-sg");
+  if(!isNaN(f("t-fg"))) data.th.fg=f("t-fg");
+  if(!isNaN(f("t-so"))) data.th.so=f("t-so");
+  save(); renderVerdict();
+}
+
+/* ---------- Semaine ---------- */
+function dayComplete(i){
+  const items = SEANCES[data.modes[i]].items, d = weekDates()[i];
+  return items.length>0 && items.every(id=>data.done[d+"|"+id]);
+}
+function renderDays(){
+  const wrap=document.getElementById("days"); wrap.innerHTML="";
+  let n=0;
+  JOURS.forEach((nom,i)=>{
+    const ok=dayComplete(i); if(ok) n++;
+    const el=document.createElement("div");
+    el.className="day"+(data.day===i?" active":"")+(todayIdx()===i?" today":"");
+    el.innerHTML=`<div class="n">${nom}</div><div class="m">${data.modes[i]}${ok?" ✓":""}</div>`;
+    el.onclick=()=>{data.day=i;save();renderAll();};
+    wrap.appendChild(el);
+  });
+  document.getElementById("weekDone").textContent="• "+n+" séance"+(n>1?"s":"")+" terminée"+(n>1?"s":"");
+  const cur=data.modes[data.day];
+  ["A","B","OFF"].forEach(m=>document.getElementById("m-"+m).classList.toggle("selected",cur===m));
+}
+function setMode(m){ data.modes[data.day]=m; save(); renderAll(); }
+
+/* ---------- Séance ---------- */
+function lastLoad(id){
+  const ent=Object.entries(data.loads[id]||{}).sort();
+  return ent.length ? ent[ent.length-1][1] : "";
+}
+function imgFail(el,fallback){
+  if(fallback && !el.dataset.tried){
+    el.dataset.tried="1";
+    el.src=fallback;
+    return;
+  }
+  const d=document.createElement("div");
+  d.textContent="🏋️";
+  el.replaceWith(d);
+}
+function renderSeance(){
+  const s=SEANCES[data.modes[data.day]], date=weekDates()[data.day];
+  document.getElementById("seance-titre").textContent=s.titre;
+  const grid=document.getElementById("exo-grid"); grid.innerHTML="";
+  if(!s.items.length){
+    grid.innerHTML=`<div class="panel" style="grid-column:1/-1">Pas d'entraînement programmé ce jour-là : le corps récupère et consolide.</div>`; return;
+  }
+  s.items.forEach(id=>{
+    const ex=EXOS[id], key=date+"|"+id, isDone=!!data.done[key];
+    const todayLoad=(data.loads[id]||{})[date], last=lastLoad(id);
+    const card=document.createElement("div");
+    card.className="exo"+(isDone?" done":"");
+    card.innerHTML=`
+      <div class="exo-img"><img src="${esc(ex.img)}" alt="${esc(ex.title)}" onerror="imgFail(this,'${esc(ex.fallbackImg||"")}')" /></div>
+      <div class="exo-body"><div>
+        <h3>${ex.title}</h3><div class="dose">${ex.dose}</div><div class="tip">${ex.tip}</div></div>
+        ${ex.load?`<label class="load">Charge (kg)
+          <input type="number" inputmode="decimal" step="0.5" min="0" value="${todayLoad??""}" placeholder="${last||"—"}" oninput="setLoad('${id}',this.value)" onchange="setLoad('${id}',this.value)" /></label>`:""}
+        <button class="check-btn" onclick="toggleDone('${key}')">${isDone?"Fait ✓":"Marquer fait"}</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+function setLoad(id,v){
+  const date=weekDates()[data.day], raw=String(v).trim();
+  data.loads[id]=data.loads[id]||{};
+  if(raw===""){ delete data.loads[id][date]; save(); return; }
+  const n=parseFloat(raw.replace(",","."));
+  if(isNaN(n)) return;
+  data.loads[id][date]=n;
+  save();
+}
+function toggleDone(key){ data.done[key]=!data.done[key]; save(); renderDays(); renderSeance(); }
+
+/* ---------- Chrono (précis, bip + vibration + flash) ---------- */
+let T={mode:"stop",up:true,t0:0,elapsed:0,phases:[],i:0,endAt:0,remain:0,running:false,h:null};
+let actx=null, wake=null;
+function beep(n=1,f=880){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    for(let k=0;k<n;k++){
+      const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+k*0.28;
+      o.frequency.value=f; g.gain.setValueAtTime(0.25,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+0.22);
+    }
+  }catch(e){}
+  try{ navigator.vibrate && navigator.vibrate(n>1?[200,100,200,100,200]:300); }catch(e){}
+  const c=document.getElementById("clock"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+}
+async function lock(on){
+  try{
+    if(on && "wakeLock" in navigator) wake=await navigator.wakeLock.request("screen");
+    else if(wake){ await wake.release(); wake=null; }
+  }catch(e){}
+}
+function drawClock(secs,label){
+  const s=Math.max(0,Math.ceil(secs));
+  document.getElementById("time").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  document.getElementById("phase").textContent=label||"";
+  document.getElementById("ssBtn").textContent=T.running?"Pause":"Start";
+}
+function tick(){
+  const now=Date.now();
+  if(T.up){ T.elapsed=(now-T.t0)/1000; drawClock(Math.floor(T.elapsed),"Chronomètre"); return; }
+  let rem=(T.endAt-now)/1000;
+  if(rem<=0){
+    T.i++;
+    if(T.i>=T.phases.length){ stopTimer(); drawClock(0,"Terminé 🎉"); beep(3,660); return; }
+    T.endAt=now+T.phases[T.i].sec*1000; rem=T.phases[T.i].sec; beep(1,T.phases[T.i].f||880);
+  }
+  const p=T.phases[T.i];
+  drawClock(rem,p.label+(T.phases.length>1?` (${T.i+1}/${T.phases.length})`:""));
+}
+function stopTimer(){ clearInterval(T.h); T.h=null; T.running=false; lock(false); }
+function startTimer(){
+  if(T.running) return;
+  const now=Date.now();
+  if(T.up) T.t0=now-T.elapsed*1000; else T.endAt=now+T.remain*1000;
+  T.running=true; T.h=setInterval(tick,250); lock(true); tick();
+}
+function startStop(){
+  if(T.running){
+    if(!T.up) T.remain=Math.max(0,(T.endAt-Date.now())/1000);
+    stopTimer(); drawClock(T.up?T.elapsed:T.remain,document.getElementById("phase").textContent);
+  } else {
+    if(T.mode==="stop") setStopwatch(); else startTimer();
+  }
+}
+function loadPhases(ph,mode){
+  stopTimer(); T.up=false; T.mode=mode; T.phases=ph; T.i=0; T.remain=ph[0].sec;
+  drawClock(ph[0].sec,ph[0].label); startTimer(); beep(1,880);
+}
+function setCountdown(n){ loadPhases([{label:"Compte à rebours",sec:n}],"count"); }
+function startIntervals(){
+  const ph=[]; for(let k=0;k<6;k++){ ph.push({label:"🐢 Lent 6 km/h",sec:120,f:660}); ph.push({label:"🐇 Rapide 12 km/h",sec:60,f:1100}); }
+  loadPhases(ph,"interval");
+}
+function setStopwatch(){ stopTimer(); T.up=true; T.mode="watch"; T.elapsed=0; startTimer(); }
+function resetClock(){ stopTimer(); T={mode:"stop",up:true,t0:0,elapsed:0,phases:[],i:0,endAt:0,remain:0,running:false,h:null}; drawClock(0,""); }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && T.running){ lock(true); tick(); } });
+
+/* ---------- Vidéos ---------- */
+function renderVideos(){
+  const sel=document.getElementById("vCat");
+  if(!sel.options.length) CATS.forEach(c=>sel.add(new Option(c,c)));
+  const box=document.getElementById("vidList"); box.innerHTML="";
+  CATS.forEach(c=>{
+    const list=data.videos.map((v,i)=>({v,i})).filter(x=>x.v.cat===c);
+    if(!list.length) return;
+    box.insertAdjacentHTML("beforeend",`<div class="cat">${esc(c)}</div>`);
+    list.forEach(({v,i})=>{
+      box.insertAdjacentHTML("beforeend",`<div class="vid"><div><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a>${v.note?`<small>À observer : ${esc(v.note)}</small>`:""}</div><button onclick="delVideo(${i})" aria-label="Supprimer">Retirer</button></div>`);
+    });
+  });
+}
+function addVideo(){
+  const t=document.getElementById("vTitle").value.trim(), u=document.getElementById("vUrl").value.trim();
+  if(!t || !/^https?:\/\//i.test(u)){ alert("Renseigne un titre et un lien qui commence par https://"); return; }
+  data.videos.push({title:t,url:u,cat:document.getElementById("vCat").value,note:document.getElementById("vNote").value.trim()});
+  ["vTitle","vUrl","vNote"].forEach(id=>document.getElementById(id).value="");
+  save(); renderVideos();
+}
+function delVideo(i){ data.videos.splice(i,1); save(); renderVideos(); }
+
+/* ---------- Suivi ---------- */
+function renderSuivi(){
+  const dates=Object.keys(data.hist).sort();
+  const pts=dates.map(d=>({d,w:parseFloat(data.hist[d].poids)})).filter(p=>!isNaN(p.w)).slice(-30);
+  const wc=document.getElementById("wChart");
+  if(pts.length>=2){
+    const W=600,H=150,P=24, mn=Math.min(...pts.map(p=>p.w))-0.5, mx=Math.max(...pts.map(p=>p.w))+0.5;
+    const X=i=>P+i*(W-2*P)/(pts.length-1), Y=w=>H-P-(w-mn)/(mx-mn)*(H-2*P);
+    wc.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Courbe du poids"><polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${pts.map((p,i)=>X(i)+","+Y(p.w)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.w)}" r="3.5" fill="#38bdf8"/>`).join("")}<text x="${P}" y="14" fill="#d1d5db" font-size="12">${mx.toFixed(1)} kg</text><text x="${P}" y="${H-6}" fill="#d1d5db" font-size="12">${mn.toFixed(1)} kg • ${pts[0].d} → ${pts[pts.length-1].d}</text></svg>`;
+  } else wc.textContent="Pas assez de mesures pour une courbe. Il en faut au moins deux, sur deux jours différents.";
+
+  const rows=Object.keys(data.loads).map(id=>{
+    const e=Object.entries(data.loads[id]).sort(); if(!e.length) return "";
+    const first=e[0][1], last=e[e.length-1][1], diff=last-first;
+    return `<tr><td>${EXOS[id]?esc(EXOS[id].title):esc(id)}</td><td>${first} kg</td><td>${last} kg</td><td>${diff>0?"+":""}${diff} kg</td></tr>`;
+  }).join("");
+  document.getElementById("loadTable").innerHTML=rows?`<table><tr><th>Exercice</th><th>Début</th><th>Dernière</th><th>Écart</th></tr>${rows}</table>`:"Aucune charge saisie. Renseigne-la sur la fiche d'un exercice.";
+
+  const hr=dates.slice(-14).reverse().map(d=>{const h=data.hist[d];return `<tr><td>${d}</td><td>${h.sommeil} h</td><td>${h.fc} bpm</td><td>${h.poids} kg</td></tr>`;}).join("");
+  document.getElementById("histTable").innerHTML=hr?`<table><tr><th>Jour</th><th>Sommeil</th><th>Cœur</th><th>Poids</th></tr>${hr}</table>`:"Aucun historique pour l'instant.";
+}
+function download(name,!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Hormèse Coach</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#111827;color:#f9fafb;padding:18px;padding-bottom:40px;max-width:1000px;margin:0 auto}
+button,input,select{font-size:1rem;color:#f9fafb}
+button{cursor:pointer;border:none;min-height:44px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#1f2937;padding:16px 20px;border-radius:14px;margin-bottom:12px}
+h1{font-size:1.4rem}
+.sub{color:#9ca3af;font-size:.9rem;margin-top:2px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a,.links button{text-decoration:none;color:#052e16;background:#22c55e;padding:11px 14px;border-radius:10px;font-size:.9rem}
+.rule{background:#1e3a5f;border-left:4px solid #38bdf8;padding:10px 14px;border-radius:10px;font-size:.9rem;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:12px;border-radius:10px;background:#1f2937}
+.tab.on{background:#38bdf8;color:#082f49}
+.view{display:none}.view.on{display:block}
+.panel{background:#1f2937;border-radius:14px;padding:18px;margin-bottom:18px}
+.panel-title{font-size:1.05rem;margin-bottom:12px;color:#93c5fd}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.day{background:#374151;border:2px solid transparent;border-radius:10px;padding:10px 2px;text-align:center;cursor:pointer}
+.day.active{border-color:#38bdf8;background:#1e3a5f}
+.day.today .n{color:#38bdf8;font-weight:700}
+.day .n{font-size:.8rem;color:#d1d5db}
+.day .m{font-size:.9rem;margin-top:4px}
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+.mode-btn{flex:1;min-width:140px;padding:12px;border-radius:10px;background:#374151}
+.mode-btn.selected{background:#22c55e;color:#052e16}
+.health-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
+.health-box{background:#374151;padding:12px;border-radius:10px}
+.health-box label{display:block;font-size:.85rem;color:#d1d5db;margin-bottom:6px}
+input,select{width:100%;padding:9px;border-radius:8px;border:1px solid #4b5563;background:#111827}
+.verdict{margin-top:12px;padding:12px 14px;border-radius:10px;background:#111827;border-left:4px solid #22c55e;font-size:.95rem}
+.apply{margin-top:10px;padding:10px 14px;border-radius:10px;background:#374151}
+.chrono-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.time{font-size:2.6rem;font-variant-numeric:tabular-nums;color:#38bdf8}
+.phase{color:#86efac;font-size:.95rem;min-height:1.2em}
+.flash{animation:fl .6s 3}
+@keyframes fl{50%{background:#166534}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none;background:#166534}}
+.c-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.c-btn{padding:12px 14px;border-radius:10px;background:#374151;font-size:.92rem}
+.c-btn.main{background:#38bdf8;color:#082f49;font-weight:600}
+.c-btn:hover{background:#4b5563}.c-btn.main:hover{background:#7dd3fc}
+.exo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.exo{background:#1f2937;border-radius:14px;overflow:hidden;border:2px solid transparent;display:flex;flex-direction:column}
+.exo.done{border-color:#22c55e;opacity:.85}
+.exo-img{background:#fff;height:170px;display:flex;align-items:center;justify-content:center;padding:8px;font-size:3rem}
+.exo-img img{max-width:100%;max-height:100%;object-fit:contain}
+.exo-body{padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.exo h3{font-size:1.05rem;margin-bottom:4px}
+.dose{color:#86efac;font-size:.9rem;margin-bottom:6px}
+.tip{color:#d1d5db;font-size:.88rem;line-height:1.4}
+.load{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#d1d5db}
+.load input{width:90px}
+.check-btn{width:100%;padding:12px;border-radius:10px;background:#374151}
+.exo.done .check-btn{background:#22c55e;color:#052e16}
+.vid{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#374151;border-radius:10px;padding:12px;margin-bottom:8px}
+.vid a{color:#93c5fd;text-decoration:none;font-weight:600}
+.vid small{display:block;color:#d1d5db;margin-top:3px}
+.vid button{background:#4b5563;border-radius:8px;padding:8px 12px;min-height:36px}
+.cat{color:#86efac;font-size:.95rem;margin:14px 0 8px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.notice{background:#451a03;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:10px;font-size:.9rem;margin-bottom:12px;display:none}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{padding:7px 6px;border-bottom:1px solid #374151;text-align:left}
+details summary{cursor:pointer;color:#93c5fd;padding:6px 0}
+.hud{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#1f2937,#1e3a5f);padding:14px 18px;border-radius:14px;margin-bottom:12px}
+.mascot{font-size:2.6rem;line-height:1}
+.hud-main{flex:1;min-width:0}
+.hud-l{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.95rem}
+.hud-l span{color:#86efac}
+.bar{height:12px;background:#111827;border-radius:99px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);border-radius:99px;transition:width .6s}
+.say{font-size:.88rem;color:#d1d5db}
+.flame{text-align:center;background:#111827;border-radius:12px;padding:8px 12px}
+.flame span{font-size:1.5rem;display:block}.flame b{font-size:1.2rem}.flame small{display:block;color:#9ca3af;font-size:.7rem}
+.chal{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.chal .c-btn:disabled{opacity:.6;cursor:default}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:#374151;border-radius:12px;padding:12px;text-align:center;opacity:.55}
+.badge.on{opacity:1;border:2px solid #f59e0b;background:#3b2f10}
+.badge span{font-size:1.8rem;display:block}.badge b{display:block;font-size:.9rem;margin:4px 0}.badge small{color:#d1d5db;font-size:.75rem}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:#f59e0b;color:#1f1300;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:20;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:15}
+.exo.done .check-btn{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.exo.done .check-btn{animation:none}.toast,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div class="top">
+  <div>
+    <h1>Hormèse Coach</h1>
+    <div class="sub">30–40 min du lundi au vendredi • Week-end tranquille</div>
+  </div>
+  <div class="links">
+    <a href="shortcuts://run-shortcut?name=HormeseSync">Importer Santé / Renpho</a>
+  </div>
+</div>
+
+<div class="hud" id="hud"></div>
+
+<div class="rule"><b>Règle d'hormèse :</b> garde 2 à 3 répétitions en réserve, évite l'épuisement systématique et adapte la séance à ta récupération du jour.</div>
+<div class="notice" id="offline">Pas de connexion : l'appli, ton planning et ton historique fonctionnent, mais les vidéos YouTube sont indisponibles.</div>
+<div class="notice" id="storeWarn">Le stockage local est indisponible : tes données ne seront pas conservées après fermeture.</div>
+
+<div class="tabs">
+  <button class="tab on" data-v="seance">Séance</button>
+  <button class="tab" data-v="videos">Vidéos</button>
+  <button class="tab" data-v="suivi">Suivi</button>
+</div>
+
+<!-- SÉANCE -->
+<div class="view on" id="v-seance">
+  <div class="panel">
+    <div class="panel-title">Semaine en cours <span class="sub" id="weekDone"></span></div>
+    <div class="days" id="days"></div>
+    <div class="modes">
+      <button class="mode-btn" id="m-A" onclick="setMode('A')">Jour A (35–40 min)</button>
+      <button class="mode-btn" id="m-B" onclick="setMode('B')">Jour B léger (30 min)</button>
+      <button class="mode-btn" id="m-OFF" onclick="setMode('OFF')">Repos / Off</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">État du jour (Santé / Watch / Renpho)</div>
+    <div class="health-row">
+      <div class="health-box"><label for="sommeil">Sommeil (heures)</label><input type="number" inputmode="decimal" step="0.5" min="3" max="12" id="sommeil" onchange="updateHealth()" /></div>
+      <div class="health-box"><label for="fc">Cœur au repos (bpm)</label><input type="number" inputmode="numeric" min="40" max="110" id="fc" onchange="updateHealth()" /></div>
+      <div class="health-box"><label for="poids">Poids Renpho (kg)</label><input type="number" inputmode="decimal" step="0.1" min="50" max="150" id="poids" onchange="updateHealth()" /></div>
+      <div class="health-box"><label for="hrv">VFC (ms), optionnel</label><input type="number" inputmode="numeric" min="5" max="250" id="hrv" onchange="updateHealth()" /></div>
+      <div class="health-box"><label for="ressenti">Ressenti, optionnel</label>
+        <select id="ressenti" onchange="updateHealth()">
+          <option value="">—</option><option value="1">1 – À plat</option><option value="2">2 – Fatigué</option><option value="3">3 – Correct</option><option value="4">4 – Bien</option><option value="5">5 – En forme</option>
+        </select></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <button class="apply" id="applyReco" onclick="applyReco()"></button>
+    <details>
+      <summary>Régler les seuils du feu tricolore</summary>
+      <div class="health-row">
+        <div class="health-box"><label for="t-sg">Vert : sommeil ≥ (h)</label><input type="number" step="0.5" id="t-sg" onchange="saveThresholds()" /></div>
+        <div class="health-box"><label for="t-fg">Vert : cœur ≤ (bpm)</label><input type="number" id="t-fg" onchange="saveThresholds()" /></div>
+        <div class="health-box"><label for="t-so">Orange : sommeil ≥ (h)</label><input type="number" step="0.5" id="t-so" onchange="saveThresholds()" /></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="panel chal" id="chal"></div>
+
+  <div class="panel" id="clock">
+    <div class="chrono-top">
+      <div><div class="sub">Chrono</div><div class="time" id="time">00:00</div><div class="phase" id="phase"></div></div>
+      <div class="c-btns" style="margin-top:0">
+        <button class="c-btn main" onclick="startStop()" id="ssBtn">Start</button>
+        <button class="c-btn" onclick="resetClock()">Zéro</button>
+      </div>
+    </div>
+    <div class="c-btns">
+      <button class="c-btn" onclick="setCountdown(45)">45 s</button>
+      <button class="c-btn" onclick="setCountdown(60)">1 min</button>
+      <button class="c-btn" onclick="setCountdown(90)">1m30</button>
+      <button class="c-btn" onclick="setCountdown(120)">2 min</button>
+      <button class="c-btn" onclick="setCountdown(1200)">20 min tapis</button>
+      <button class="c-btn" onclick="setStopwatch()">Chronomètre</button>
+      <button class="c-btn" onclick="startIntervals()">Tapis : 6 × (2 min lent + 1 min rapide)</button>
+    </div>
+  </div>
+
+  <h2 id="seance-titre" style="font-size:1.15rem;margin-bottom:12px"></h2>
+  <div class="exo-grid" id="exo-grid"></div>
+</div>
+
+<!-- VIDÉOS -->
+<div class="view" id="v-videos">
+  <div class="panel">
+    <div class="panel-title">Vidéos sur l'hormèse</div>
+    <div class="sub">Les liens s'ouvrent dans YouTube. Les recherches ne meurent jamais ; remplace-les par tes vidéos préférées avec le formulaire ci-dessous.</div>
+    <div id="vidList"></div>
+    <details>
+      <summary>Ajouter une vidéo</summary>
+      <div class="form">
+        <input id="vTitle" placeholder="Titre" />
+        <input id="vUrl" placeholder="Lien YouTube (https://…)" inputmode="url" />
+        <select id="vCat"></select>
+        <input id="vNote" placeholder="À observer (optionnel)" />
+      </div>
+      <button class="c-btn main" style="margin-top:10px" onclick="addVideo()">Ajouter la vidéo</button>
+    </details>
+  </div>
+</div>
+
+<!-- SUIVI -->
+<div class="view" id="v-suivi">
+  <div class="panel"><div class="panel-title">Succès</div><div class="badges" id="badges"></div></div>
+  <div class="panel">
+    <div class="panel-title">Poids (Renpho)</div>
+    <div id="wChart" class="sub">Pas encore de mesure. Saisis ou importe ton poids pour voir la courbe.</div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Évolution des charges</div>
+    <div id="loadTable" class="sub"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Historique des jours</div>
+    <div id="histTable" class="sub"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Sauvegarde</div>
+    <div class="sub">Tes données restent sur cet appareil. Exporte-les pour les garder ou les transférer.</div>
+    <div class="c-btns">
+      <button class="c-btn main" onclick="exportJSON()">Exporter (JSON)</button>
+      <button class="c-btn" onclick="exportCSV()">Exporter (CSV)</button>
+      <button class="c-btn" onclick="document.getElementById('imp').click()">Importer (JSON)</button>
+      <input type="file" id="imp" accept="application/json" style="display:none" onchange="importJSON(event)" />
+    </div>
+  </div>
+</div>
+
+<script>
+const EXOS = {
   treadmill_A:{img:"tapis de course.png",title:"Tapis fractionné (20 min)",dose:"6 à 7 cycles : 2 min à 6 km/h + 1 min à 12 km/h",tip:"Pic court et net, puis retour souple. Garde toujours de la marge sur le souffle.",tapis:true},
   treadmill_B:{img:"tapis de course.png",title:"Tapis doux ou pente (20 min)",dose:"6–7 km/h avec légère pente (2 à 4 %)",tip:"Parfait quand les jambes sont lourdes ou que la journée s'annonce chargée.",tapis:true},
   squat:{img:"squat.png",title:"Squat barre dans la cage",dose:"3 séries × 8 reps • Repos 1m30",tip:"Dos droit, fesses en arrière, descente maîtrisée, 2–3 reps en réserve.",load:true},
