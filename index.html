@@ -2,599 +2,341 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Hormèse Coach" />
-  <title>Hormèse Coach — iPad Edition</title>
+  <title>Hormèse Coach</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --orange: #f59e0b;
-      --red: #ef4444;
-      --radius: 18px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #111827; color: #f9fafb; padding: 18px; max-width: 1000px; margin: 0 auto; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 20px; max-width: 1200px; margin: 0 auto; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: #1f2937; padding: 16px 20px; border-radius: 14px; margin-bottom: 18px; }
+    h1 { font-size: 1.4rem; }
+    .sub { color: #9ca3af; font-size: 0.9rem; margin-top: 2px; }
 
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 15px; margin-bottom: 24px; background: var(--card); padding: 18px 24px; border-radius: var(--radius);
-    }
-    header h1 { font-size: 1.6rem; display: flex; align-items: center; gap: 10px; }
-    .badge-profil { background: var(--card-light); padding: 8px 14px; border-radius: 999px; font-size: 0.9rem; color: var(--accent); font-weight: 600; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .links a { text-decoration: none; color: #f9fafb; background: #374151; padding: 9px 13px; border-radius: 10px; font-size: 0.9rem; }
+    .links a:hover { background: #4b5563; }
 
-    .app-links { display: flex; flex-wrap: wrap; gap: 10px; }
-    .btn-link {
-      text-decoration: none; color: var(--text); background: var(--card-light); padding: 10px 14px;
-      border-radius: 12px; font-size: 0.88rem; font-weight: 600; border: 1px solid rgba(255,255,255,0.08);
-      transition: transform 0.15s, background 0.15s; cursor: pointer;
-    }
-    .btn-link:hover { background: #334155; transform: translateY(-1px); }
+    .panel { background: #1f2937; border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+    .panel-title { font-size: 1.05rem; margin-bottom: 12px; color: #93c5fd; }
 
-    .grid-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; margin-bottom: 24px; }
-    @media (max-width: 850px) { .grid-top { grid-template-columns: 1fr; } }
+    .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 14px; }
+    .day { background: #374151; border: 2px solid transparent; border-radius: 10px; padding: 10px 4px; text-align: center; cursor: pointer; }
+    .day.active { border-color: #38bdf8; background: #1e3a5f; }
+    .day .n { font-size: 0.8rem; color: #d1d5db; }
+    .day .m { font-size: 0.95rem; margin-top: 4px; }
 
-    .card { background: var(--card); border-radius: var(--radius); padding: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-    .card h2 { font-size: 1.15rem; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+    .modes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mode-btn { flex: 1; min-width: 140px; padding: 10px; border-radius: 10px; border: none; background: #374151; color: #f9fafb; font-size: 0.95rem; cursor: pointer; }
+    .mode-btn.selected { background: #22c55e; color: #052e16; }
 
-    /* Batterie Hormétique */
-    .battery-box {
-      display: flex; align-items: center; gap: 18px; padding: 16px; border-radius: 14px;
-      background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); margin-bottom: 16px;
-    }
-    .battery-score { font-size: 2.3rem; font-weight: 800; min-width: 85px; text-align: center; }
-    .battery-msg h3 { font-size: 1.05rem; margin-bottom: 4px; }
-    .battery-msg p { font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
+    .health-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 10px; }
+    .health-box { background: #374151; padding: 12px; border-radius: 10px; }
+    .health-box label { display: block; font-size: 0.85rem; color: #d1d5db; margin-bottom: 6px; }
+    .health-box input { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid #4b5563; background: #111827; color: #f9fafb; font-size: 0.95rem; }
+    .verdict { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #111827; border-left: 4px solid #22c55e; font-size: 0.95rem; }
 
-    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .metric-item { background: var(--card-light); padding: 12px 14px; border-radius: 12px; }
-    .metric-item label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
-    .metric-item input[type="range"] { width: 100%; accent-color: var(--accent); }
-    .metric-val { color: var(--text); font-weight: 700; }
+    .chrono { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .time { font-size: 1.8rem; font-variant-numeric: tabular-nums; color: #38bdf8; }
+    .c-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .c-btn { padding: 9px 12px; border-radius: 9px; border: none; background: #374151; color: #f9fafb; cursor: pointer; font-size: 0.9rem; }
+    .c-btn:hover { background: #4b5563; }
 
-    /* Calendrier Semaine */
-    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 16px; }
-    .day-pill {
-      background: var(--card-light); border-radius: 12px; padding: 10px 6px; text-align: center;
-      cursor: pointer; border: 2px solid transparent; transition: 0.15s;
-    }
-    .day-pill.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); }
-    .day-pill.done { border-color: var(--green); }
-    .day-pill .d-name { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
-    .day-pill .d-icon { font-size: 1.3rem; margin: 6px 0; }
-    .day-pill .d-type { font-size: 0.75rem; font-weight: 700; }
-
-    .mode-selector { display: flex; gap: 10px; flex-wrap: wrap; }
-    .mode-btn {
-      flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer;
-      background: var(--card-light); color: var(--text); transition: 0.15s;
-    }
-    .mode-btn.selected { background: var(--accent); color: #0f172a; }
-
-    /* Chronomètre Hormèse */
-    .timer-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px;
-      background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 16px 22px; border-radius: var(--radius); margin-bottom: 24px;
-    }
-    .timer-display { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
-    .timer-controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    .t-btn {
-      padding: 10px 14px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer;
-      background: var(--card-light); color: var(--text);
-    }
-    .t-btn.primary { background: var(--green); color: #052e16; }
-
-    /* Cartes d'exercices avec images */
-    .exo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; margin-bottom: 24px; }
-    .exo-card {
-      background: var(--card); border-radius: var(--radius); overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.06); display: flex; flex-direction: column;
-    }
-    .exo-card.completed { border-color: var(--green); opacity: 0.85; }
-    .exo-img-wrap { background: #ffffff; height: 220px; display: flex; align-items: center; justify-content: center; padding: 10px; }
-    .exo-img-wrap img { max-height: 100%; max-width: 100%; object-fit: contain; }
-    .exo-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .exo-tag {
-      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15); color: var(--accent); margin-bottom: 8px;
-    }
-    .exo-body h3 { font-size: 1.15rem; margin-bottom: 6px; }
-    .exo-prescription { font-weight: 700; color: var(--green); font-size: 0.95rem; margin-bottom: 8px; }
-    .exo-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.45; margin-bottom: 14px; }
-    .exo-footer { display: flex; gap: 8px; }
-    .btn-check {
-      flex: 1; padding: 10px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer;
-      background: var(--card-light); color: var(--text);
-    }
-    .btn-check.checked { background: var(--green); color: #052e16; }
-
-    /* Modale détail exercice */
-    dialog {
-      background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,0.15);
-      border-radius: var(--radius); padding: 24px; max-width: 520px; width: 92%; margin: auto;
-    }
-    dialog::backdrop { background: rgba(0,0,0,0.75); }
-    dialog img { width: 100%; max-height: 260px; object-fit: contain; background: #fff; border-radius: 12px; margin: 14px 0; padding: 8px; }
-    .close-modal { margin-top: 16px; width: 100%; padding: 12px; border-radius: 12px; border: none; background: var(--accent); color: #0f172a; font-weight: 700; cursor: pointer; }
-
-    /* Badges & Historique */
-    .badges-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-    .badge-item { background: var(--card-light); padding: 10px 14px; border-radius: 12px; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; }
-    .badge-item.unlocked { border: 1px solid var(--orange); background: rgba(245, 158, 11, 0.12); }
+    .exo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .exo { background: #1f2937; border-radius: 14px; overflow: hidden; border: 2px solid transparent; display: flex; flex-direction: column; }
+    .exo.done { border-color: #22c55e; opacity: 0.85; }
+    .exo-img { background: #ffffff; height: 190px; display: flex; align-items: center; justify-content: center; padding: 8px; }
+    .exo-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .exo-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .exo h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .dose { color: #86efac; font-size: 0.9rem; margin-bottom: 6px; }
+    .tip { color: #d1d5db; font-size: 0.88rem; line-height: 1.4; }
+    .check-btn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #374151; color: #f9fafb; cursor: pointer; font-size: 0.92rem; }
+    .exo.done .check-btn { background: #22c55e; color: #052e16; }
   </style>
 </head>
 <body>
 
-  <header>
+  <div class="top">
     <div>
-      <h1>⚡ Hormèse Coach <span class="badge-profil">Julien • 47 ans • 30-40 min</span></h1>
+      <h1>Hormèse Coach</h1>
+      <div class="sub">30–40 min du lundi au vendredi • Week-end tranquille • 2–3 reps de marge</div>
     </div>
-    <div class="app-links">
-      <a class="btn-link" href="x-apple-health://">❤️ Apple Santé</a>
-      <a class="btn-link" href="fitnessapp://">⌚ Apple Watch / Forme</a>
-      <a class="btn-link" href="renpho://">⚖️ Balance Renpho</a>
-      <button class="btn-link" onclick="copierLienRaccourci()">🔗 Lien Raccourci iOS</button>
-    </div>
-  </header>
-
-  <div class="grid-top">
-    <!-- Panneau Santé & Batterie Hormétique -->
-    <div class="card">
-      <h2>🔋 Batterie Hormétique du matin <span style="font-size:0.8rem;color:var(--muted)" id="sync-status">Synchronisé</span></h2>
-      <div class="battery-box" id="battery-box">
-        <div class="battery-score" id="battery-score">85%</div>
-        <div class="battery-msg">
-          <h3 id="battery-title">Moteur au top ! Cap sur le Jour A</h3>
-          <p id="battery-desc">Sommeil solide et cœur calme : tu peux envoyer tes pics courts en gardant 2 à 3 reps de marge.</p>
-        </div>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-item">
-          <label>😴 Sommeil (Watch) <span class="metric-val"><span id="val-sommeil">7.5</span> h</span></label>
-          <input type="range" id="in-sommeil" min="4" max="10" step="0.5" value="7.5" oninput="recalculerBatterie()" />
-        </div>
-        <div class="metric-item">
-          <label>❤️ Cœur repos (Watch) <span class="metric-val"><span id="val-fc">58</span> bpm</span></label>
-          <input type="range" id="in-fc" min="45" max="90" step="1" value="58" oninput="recalculerBatterie()" />
-        </div>
-        <div class="metric-item">
-          <label>🌬️ Respiration <span class="metric-val"><span id="val-resp">14</span> rpm</span></label>
-          <input type="range" id="in-resp" min="10" max="24" step="1" value="14" oninput="recalculerBatterie()" />
-        </div>
-        <div class="metric-item">
-          <label>⚖️ Poids (Renpho) <span class="metric-val"><span id="val-poids">87.0</span> kg</span></label>
-          <input type="range" id="in-poids" min="75" max="100" step="0.2" value="87.0" oninput="recalculerBatterie()" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Calendrier Ludique Lundi - Dimanche -->
-    <div class="card">
-      <h2>📅 Calendrier de la semaine <span style="font-size:0.82rem;color:var(--accent)" id="selected-day-label">Aujourd'hui</span></h2>
-      <div class="week-grid" id="week-grid"></div>
-      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;">Choisis ta dose du jour (zéro obligation militaire) :</p>
-      <div class="mode-selector">
-        <button class="mode-btn selected" id="btn-mode-A" onclick="changerMode('A')">🔥 Jour A (Boost 35-40 min)</button>
-        <button class="mode-btn" id="btn-mode-B" onclick="changerMode('B')">🌿 Jour B (Léger 30 min)</button>
-        <button class="mode-btn" id="btn-mode-OFF" onclick="changerMode('OFF')">🧘 Récup / Off</button>
-      </div>
+    <div class="links">
+      <a href="x-apple-health://">Santé iPhone</a>
+      <a href="fitnessapp://">Apple Watch</a>
+      <a href="renpho://">Renpho</a>
     </div>
   </div>
 
-  <!-- Chronomètre intégré -->
-  <div class="timer-bar">
-    <div>
-      <div style="font-size:0.82rem;color:var(--muted);">⏱️ Chrono Séance / Fractionné</div>
-      <div class="timer-display" id="timer-display">00:00</div>
-    </div>
-    <div class="timer-controls">
-      <button class="t-btn primary" onclick="toggleTimer()" id="btn-start-timer">▶️ Démarrer</button>
-      <button class="t-btn" onclick="lancerCompteARebours(60)">⚡ 1 min (12 km/h)</button>
-      <button class="t-btn" onclick="lancerCompteARebours(120)">🚶 2 min (6 km/h)</button>
-      <button class="t-btn" onclick="lancerCompteARebours(90)">😮‍💨 1m30 Repos</button>
-      <button class="t-btn" onclick="resetTimer()">🔄 Reset</button>
+  <div class="panel">
+    <div class="panel-title">Calendrier de la semaine</div>
+    <div class="days" id="days"></div>
+    <div class="modes">
+      <button class="mode-btn" id="m-A" onclick="setMode('A')">Jour A (35–40 min)</button>
+      <button class="mode-btn" id="m-B" onclick="setMode('B')">Jour B léger (30 min)</button>
+      <button class="mode-btn" id="m-OFF" onclick="setMode('OFF')">Repos / Off</button>
     </div>
   </div>
 
-  <!-- Liste des exercices illustrés -->
-  <h2 style="margin-bottom:14px;" id="seance-titre">🔥 Séance Jour A — Coup de fouet & Force maîtrisée (35-40 min)</h2>
+  <div class="panel">
+    <div class="panel-title">État du jour (Santé / Watch / Renpho)</div>
+    <div class="health-row">
+      <div class="health-box">
+        <label for="sommeil">Sommeil (heures)</label>
+        <input type="number" step="0.5" min="3" max="12" id="sommeil" value="7.5" onchange="updateHealth()" />
+      </div>
+      <div class="health-box">
+        <label for="fc">Cœur au repos (bpm)</label>
+        <input type="number" min="40" max="110" id="fc" value="58" onchange="updateHealth()" />
+      </div>
+      <div class="health-box">
+        <label for="poids">Poids Renpho (kg)</label>
+        <input type="number" step="0.1" min="50" max="150" id="poids" value="87.0" onchange="updateHealth()" />
+      </div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+
+  <div class="panel chrono">
+    <div>
+      <div class="sub">Chrono</div>
+      <div class="time" id="time">00:00</div>
+    </div>
+    <div class="c-btns">
+      <button class="c-btn" onclick="startStop()">Start / Pause</button>
+      <button class="c-btn" onclick="setCountdown(60)">1 min rapide</button>
+      <button class="c-btn" onclick="setCountdown(120)">2 min calme</button>
+      <button class="c-btn" onclick="setCountdown(90)">1m30 repos</button>
+      <button class="c-btn" onclick="resetClock()">Zéro</button>
+    </div>
+  </div>
+
+  <h2 id="seance-titre" style="font-size:1.15rem; margin-bottom:12px;"></h2>
   <div class="exo-grid" id="exo-grid"></div>
 
-  <!-- Badges & Récompenses -->
-  <div class="card">
-    <h2>🏆 Tes Badges Hormèse (Esprit jeu, pas armée)</h2>
-    <div class="badges-row" id="badges-row"></div>
-  </div>
-
-  <!-- Fenêtre modale d'explication détaillée -->
-  <dialog id="exo-modal">
-    <h3 id="modal-title">Exercice</h3>
-    <img id="modal-img" src="" alt="Illustration exercice" />
-    <p id="modal-prescription" style="color:var(--green);font-weight:700;margin-bottom:8px;"></p>
-    <p id="modal-details" style="font-size:0.92rem;line-height:1.5;color:var(--text);"></p>
-    <button class="close-modal" onclick="document.getElementById('exo-modal').close()">Compris, c'est parti !</button>
-  </dialog>
-
   <script>
-    const EXERCICES = {
+    const EXOS = {
       treadmill_A: {
-        id: "treadmill_A",
-        tag: "Cardio • Tapis Pro-Form",
-        title: "Fractionné Hormèse (20 min)",
-        img: "images/treadmill.png",
-        prescription: "6 à 7 cycles : 2 min à 6 km/h + 1 min à 12 km/h",
-        short: "Alterne marche active et accélération franche sans finir épuisé.",
-        details: "1. Échauffe-toi 3 minutes à 5-6 km/h.\n2. Enchaîne 2 minutes de marche rapide à 6 km/h puis 1 minute de course à 12 km/h (ou 45 sec si les mollets tirent).\n3. Garde le buste droit, les épaules relâchées et respire amplement. Tu dois pouvoir parler en phrases courtes à la fin."
-      },
-      squat: {
-        id: "squat",
-        tag: "Jambes • Cage & Barre",
-        title: "Squat à la barre dans la cage",
-        img: "images/squat.png",
-        prescription: "3 séries × 8 reps (Repos 1m30 • Garde 2-3 reps de marge)",
-        short: "Dos droit, fesses en arrière, descente contrôlée.",
-        details: "1. Place la barre sur le haut du dos (avec le manchon en mousse si besoin).\n2. Pieds largeur d'épaules, pointes légèrement ouvertes.\n3. Descends comme pour t'asseoir sur une chaise en gardant le dos neutre et les genoux dans l'axe des pieds, puis pousse fort dans les talons."
-      },
-      bench: {
-        id: "bench",
-        tag: "Pectoraux • Banc & Cage",
-        title: "Développé couché sur banc",
-        img: "images/bench.png",
-        prescription: "3 séries × 8 reps (Repos 1m30 • Garde 2-3 reps de marge)",
-        short: "Barre au milieu de la poitrine, coudes à 45°.",
-        details: "1. Allonge-toi sur le banc, pieds bien ancrés au sol, omoplates serrées.\n2. Descends la barre de façon contrôlée jusqu'au milieu de la poitrine sans rebond.\n3. Repousse la barre en expirant, sans verrouiller brutalement les coudes."
-      },
-      landmine: {
-        id: "landmine",
-        tag: "Dos • Accessoire Landmine",
-        title: "Tirage horizontal au Landmine",
-        img: "images/landmine.png",
-        prescription: "3 séries × 10 reps (Repos 1m30 • Dos neutre)",
-        short: "Buste penché à 45°, tire les coudes vers l'arrière.",
-        details: "1. Place-toi à cheval sur la barre ou saisis la poignée près des disques.\n2. Pousse les fesses en arrière pour garder le dos bien plat et protéger tes lombaires.\n3. Tire la charge vers le bas du sternum en serrant les omoplates, puis redescends doucement."
-      },
-      pulldown: {
-        id: "pulldown",
-        tag: "Dos • Poulie Haute",
-        title: "Tirage à la poulie haute",
-        img: "images/pulldown.png",
-        prescription: "3 séries × 10 reps (Repos 1m30)",
-        short: "Buste légèrement incliné, barre amenée vers les clavicules.",
-        details: "1. Saisis la barre large, mains un peu plus écartées que les épaules.\n2. Penche très légèrement le buste en arrière et tire les coudes vers les côtes jusqu'à amener la barre au haut de la poitrine.\n3. Remonte en contrôlant la charge."
+        img: "treadmill.png",
+        title: "Tapis fractionné (20 min)",
+        dose: "6 à 7 cycles : 2 min à 6 km/h + 1 min à 12 km/h",
+        tip: "Pic court et net, puis retour souple. Garde toujours de la marge sur le souffle."
       },
       treadmill_B: {
-        id: "treadmill_B",
-        tag: "Cardio Doux • Tapis Pro-Form",
-        title: "Marche inclinée / Footing souple (20 min)",
-        img: "images/treadmill.png",
-        prescription: "20 min à 6 - 7 km/h avec pente 3 à 5%",
-        short: "Rythme régulier, respiration nasale possible, zéro impact violent.",
-        details: "Idéal les jours où la batterie est orange ou que les articulations demandent de la douceur. Règle l'inclinaison entre 3 et 5 % et marche d'un pas dynamique sans te tenir aux poignées."
+        img: "treadmill.png",
+        title: "Tapis doux ou pente (20 min)",
+        dose: "6–7 km/h avec légère pente (2 à 4 %)",
+        tip: "Parfait quand les jambes sont un peu lourdes ou que la journée s'annonce chargée."
+      },
+      squat: {
+        img: "squat.png",
+        title: "Squat barre dans la cage",
+        dose: "3 séries × 8 reps • Repos 1m30",
+        tip: "Dos droit, fesses en arrière, descente maîtrisée, 2–3 reps en réserve."
+      },
+      bench: {
+        img: "bench.png",
+        title: "Développé couché sur banc",
+        dose: "3 séries × 8 reps • Repos 1m30",
+        tip: "Barre vers le milieu de la poitrine, coudes un peu rentrés, mouvement propre."
+      },
+      landmine: {
+        img: "landmine.png",
+        title: "Tirage au landmine",
+        dose: "3 séries × 10 reps • Repos 1m30",
+        tip: "Buste penché, dos neutre, tire vers le bas du sternum en serrant le dos."
+      },
+      pulldown: {
+        img: "pulldown.png",
+        title: "Tirage poulie haute",
+        dose: "3 séries × 10 reps • Repos 1m30",
+        tip: "Tire la barre vers le haut de la poitrine sans balancer le buste."
       },
       kettlebell: {
-        id: "kettlebell",
-        tag: "Explosivité • Kettlebell 8 kg",
-        title: "Swing à la Kettlebell (8 kg)",
-        img: "images/kettlebell.png",
-        prescription: "3 séries × 12 à 15 swings (Repos 1 min)",
-        short: "Poussée sèche des hanches, bras relâchés.",
-        details: "1. Pieds plus larges que les épaules, saisis ta kettlebell rouge à deux mains.\n2. Fléchis légèrement les genoux et envoie les hanches en arrière.\n3. Claque les hanches vers l'avant en contractant les fessiers : ce sont les hanches qui projettent la kettlebell à hauteur d'épaules, pas les bras."
+        img: "kettlebell.png",
+        title: "Swing kettlebell (8 kg)",
+        dose: "3 séries × 12 à 15 reps • Repos 1 min",
+        tip: "Impulsion sèche des hanches, bras détendus, mouvement vif mais propre."
       },
       pushups: {
-        id: "pushups",
-        tag: "Haut du corps • Poignées",
+        img: "pushups.png",
         title: "Pompes sur poignées",
-        img: "images/pushups.png",
-        prescription: "3 séries × 8 à 12 reps (Repos 1 min)",
-        short: "Corps gainé comme une planche, poignets protégés.",
-        details: "1. Pose tes poignées bleues largeur d'épaules sur le tapis.\n2. Garde les abdos et fessiers serrés pour ne pas creuser le dos.\n3. Descends la poitrine entre les poignées et repousse proprement."
+        dose: "3 séries × 8 à 12 reps • Repos 1 min",
+        tip: "Corps bien gainé, poignets neutres, sans aller jusqu'à l'échec."
       },
       curl: {
-        id: "curl",
-        tag: "Bras • Barre EZ",
-        title: "Curl biceps à la barre EZ",
-        img: "images/curl.png",
-        prescription: "3 séries × 10 reps (Charge modérée)",
-        short: "Coudes collés au buste, zéro balancier du dos.",
-        details: "1. Saisis la barre EZ sur la partie courbée ergonomique.\n2. Garde les coudes fixes le long des côtes.\n3. Monte la barre en contractant les biceps et freine la descente sur 2 secondes."
+        img: "curl.png",
+        title: "Curl barre EZ",
+        dose: "3 séries × 10 reps • Repos 1 min",
+        tip: "Coudes fixes près du corps, charge modérée, descente contrôlée."
       },
       plank: {
-        id: "plank",
-        tag: "Sangle abdominale • Tapis",
-        title: "Gainage planche au sol",
-        img: "images/plank.png",
-        prescription: "3 × 30 secondes (Repos 45 sec)",
-        short: "Alignement tête-bassin-chevilles, respiration fluide.",
-        details: "1. En appui sur les avant-bras et la pointe des pieds.\n2. Rétroverse légèrement le bassin (serre fessiers et abdos) pour protéger le bas du dos.\n3. Respire calmement sans bloquer ton souffle."
+        img: "plank.png",
+        title: "Gainage planche",
+        dose: "3 × 30 sec • Repos 45 sec",
+        tip: "Abdos et fessiers engagés, bassin aligné, respiration calme."
       }
     };
 
-    const PROGRAMMES = {
+    const SEANCES = {
       A: {
-        titre: "🔥 Séance Jour A — Coup de fouet & Force maîtrisée (35-40 min)",
-        liste: ["treadmill_A", "squat", "bench", "landmine", "plank"]
+        titre: "Jour A — Coup de fouet & renfo ciblé (35–40 min)",
+        items: ["treadmill_A", "squat", "bench", "landmine", "plank"]
       },
       B: {
-        titre: "🌿 Séance Jour B — Dose légère, mobilité & gainage (30 min)",
-        liste: ["treadmill_B", "kettlebell", "pushups", "curl", "plank"]
+        titre: "Jour B — Dose légère & mobilité (30 min)",
+        items: ["treadmill_B", "kettlebell", "pushups", "curl", "plank"]
       },
       OFF: {
-        titre: "🧘 Journée Récupération — L'adaptation hormétique en action !",
-        liste: []
+        titre: "Repos / Off — L'adaptation se fait maintenant",
+        items: []
       }
     };
 
     const JOURS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
-    let state = JSON.parse(localStorage.getItem("hormese_state_v1")) || {
-      selectedDay: Math.min(new Date().getDay() === 0 ? 6 : new Date().getDay() - 1, 6),
+    const todayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
+
+    let data = JSON.parse(localStorage.getItem("hormese_simple_v1")) || {
+      day: todayIdx,
       modes: ["A", "B", "A", "B", "A", "OFF", "OFF"],
-      completedExos: {},
-      metrics: { sommeil: 7.5, fc: 58, resp: 14, poids: 87.0 }
+      done: {},
+      health: { sommeil: 7.5, fc: 58, poids: 87.0 }
     };
 
-    // Lecture automatique des paramètres URL envoyés par Raccourcis Apple / Watch / Renpho
-    function lireParametresSanteURL() {
-      const params = new URLSearchParams(window.location.search);
-      let updated = false;
-      if (params.get("sommeil")) { state.metrics.sommeil = parseFloat(params.get("sommeil")); updated = true; }
-      if (params.get("fc")) { state.metrics.fc = parseInt(params.get("fc"), 10); updated = true; }
-      if (params.get("resp")) { state.metrics.resp = parseInt(params.get("resp"), 10); updated = true; }
-      if (params.get("poids")) { state.metrics.poids = parseFloat(params.get("poids")); updated = true; }
-
-      document.getElementById("in-sommeil").value = state.metrics.sommeil;
-      document.getElementById("in-fc").value = state.metrics.fc;
-      document.getElementById("in-resp").value = state.metrics.resp;
-      document.getElementById("in-poids").value = state.metrics.poids;
-
-      if (updated) {
-        document.getElementById("sync-status").textContent = "✅ Importé depuis Apple Santé";
-        sauvegarder();
-      }
+    function save() {
+      localStorage.setItem("hormese_simple_v1", JSON.stringify(data));
     }
 
-    function sauvegarder() {
-      localStorage.setItem("hormese_state_v1", JSON.stringify(state));
-    }
-
-    function recalculerBatterie() {
-      const sommeil = parseFloat(document.getElementById("in-sommeil").value);
-      const fc = parseInt(document.getElementById("in-fc").value, 10);
-      const resp = parseInt(document.getElementById("in-resp").value, 10);
-      const poids = parseFloat(document.getElementById("in-poids").value);
-
-      document.getElementById("val-sommeil").textContent = sommeil.toFixed(1);
-      document.getElementById("val-fc").textContent = fc;
-      document.getElementById("val-resp").textContent = resp;
-      document.getElementById("val-poids").textContent = poids.toFixed(1);
-
-      state.metrics = { sommeil, fc, resp, poids };
-      sauvegarder();
-
-      // Calcul simple et ludique du score hormétique
-      let score = 75;
-      score += (sommeil - 7) * 10;
-      score -= (fc - 60) * 1.2;
-      score -= (resp - 15) * 2;
-      score = Math.max(25, Math.min(100, Math.round(score)));
-
-      const box = document.getElementById("battery-box");
-      const scoreEl = document.getElementById("battery-score");
-      const titleEl = document.getElementById("battery-title");
-      const descEl = document.getElementById("battery-desc");
-
-      scoreEl.textContent = score + "%";
-
-      if (score >= 78) {
-        box.style.background = "rgba(34, 197, 94, 0.12)";
-        box.style.borderColor = "rgba(34, 197, 94, 0.4)";
-        scoreEl.style.color = "var(--green)";
-        titleEl.textContent = "Moteur au top ! Cap sur le Jour A";
-        descEl.textContent = "Récupération nickelle : tu peux envoyer tes pics courts en gardant toujours 2-3 reps de marge.";
-      } else if (score >= 55) {
-        box.style.background = "rgba(245, 158, 11, 0.12)";
-        box.style.borderColor = "rgba(245, 158, 11, 0.4)";
-        scoreEl.style.color = "var(--orange)";
-        titleEl.textContent = "Batterie modérée : Passe en Jour B";
-        descEl.textContent = "On garde le rythme mais on baisse l'intensité (marche inclinée + kettlebell 8 kg) pour ne pas user le moteur.";
-      } else {
-        box.style.background = "rgba(239, 68, 68, 0.12)";
-        box.style.borderColor = "rgba(239, 68, 68, 0.4)";
-        scoreEl.style.color = "var(--red)";
-        titleEl.textContent = "Mode Récup conseillé aujourd'hui !";
-        descEl.textContent = "Ton corps réclame du repos pour consolider tes séances. Le repos fait partie intégrante de l'hormèse.";
-      }
-      renderBadges();
-    }
-
-    function renderCalendrier() {
-      const grid = document.getElementById("week-grid");
-      grid.innerHTML = "";
-      JOURS.forEach((jour, idx) => {
-        const mode = state.modes[idx];
-        const doneCount = Object.keys(state.completedExos).filter(k => k.startsWith(idx + "-")).length;
-        const icon = mode === "A" ? "🔥" : mode === "B" ? "🌿" : "🧘";
-        const pill = document.createElement("div");
-        pill.className = `day-pill ${state.selectedDay === idx ? "active" : ""} ${doneCount > 0 ? "done" : ""}`;
-        pill.innerHTML = `<div class="d-name">${jour}</div><div class="d-icon">${icon}</div><div class="d-type">${mode}</div>`;
-        pill.onclick = () => {
-          state.selectedDay = idx;
-          sauvegarder();
-          renderCalendrier();
-          renderSeance();
-        };
-        grid.appendChild(pill);
+    function renderDays() {
+      const wrap = document.getElementById("days");
+      wrap.innerHTML = "";
+      JOURS.forEach((nom, i) => {
+        const m = data.modes[i];
+        const el = document.createElement("div");
+        el.className = "day" + (data.day === i ? " active" : "");
+        el.innerHTML = `<div class="n">${nom}</div><div class="m">${m}</div>`;
+        el.onclick = () => { data.day = i; save(); renderAll(); };
+        wrap.appendChild(el);
       });
 
-      const currentMode = state.modes[state.selectedDay];
-      document.getElementById("selected-day-label").textContent = JOURS[state.selectedDay];
+      const cur = data.modes[data.day];
       ["A", "B", "OFF"].forEach(m => {
-        document.getElementById("btn-mode-" + m).classList.toggle("selected", currentMode === m);
+        document.getElementById("m-" + m).classList.toggle("selected", cur === m);
       });
     }
 
-    function changerMode(mode) {
-      state.modes[state.selectedDay] = mode;
-      sauvegarder();
-      renderCalendrier();
-      renderSeance();
-      renderBadges();
+    function setMode(m) {
+      data.modes[data.day] = m;
+      save();
+      renderAll();
+    }
+
+    function updateHealth() {
+      data.health.sommeil = parseFloat(document.getElementById("sommeil").value) || 7;
+      data.health.fc = parseInt(document.getElementById("fc").value, 10) || 60;
+      data.health.poids = parseFloat(document.getElementById("poids").value) || 87;
+      save();
+      renderVerdict();
+    }
+
+    function renderVerdict() {
+      document.getElementById("sommeil").value = data.health.sommeil;
+      document.getElementById("fc").value = data.health.fc;
+      document.getElementById("poids").value = data.health.poids;
+
+      const v = document.getElementById("verdict");
+      if (data.health.sommeil >= 7 && data.health.fc <= 65) {
+        v.style.borderLeftColor = "#22c55e";
+        v.textContent = "Feu vert : bon sommeil et cœur calme. Le Jour A passe nickel si tu as envie.";
+      } else if (data.health.sommeil >= 6) {
+        v.style.borderLeftColor = "#f59e0b";
+        v.textContent = "Feu orange : dose modérée conseillée. Le Jour B léger est très bien aujourd'hui.";
+      } else {
+        v.style.borderLeftColor = "#ef4444";
+        v.textContent = "Sommeil court : lève le pied sans hésiter, un Jour B court ou du repos fait partie du jeu.";
+      }
     }
 
     function renderSeance() {
-      const mode = state.modes[state.selectedDay];
-      const prog = PROGRAMMES[mode];
-      document.getElementById("seance-titre").textContent = prog.titre;
+      const m = data.modes[data.day];
+      const s = SEANCES[m];
+      document.getElementById("seance-titre").textContent = s.titre;
       const grid = document.getElementById("exo-grid");
       grid.innerHTML = "";
 
-      if (prog.liste.length === 0) {
-        grid.innerHTML = `
-          <div class="card" style="grid-column: 1 / -1; text-align:center; padding:32px;">
-            <div style="font-size:2.5rem; margin-bottom:10px;">🧘‍♂️✨</div>
-            <h3>Journée Off / Récupération active</h3>
-            <p style="color:var(--muted); max-width:500px; margin:10px auto;">
-              C'est pendant le repos que tes fibres musculaires et ton système cardio se renforcent après le stimulus hormétique. Profite de ta journée !
-            </p>
-          </div>`;
+      if (s.items.length === 0) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;">Pas d'entraînement programmé ce jour-là : le corps récupère et consolide.</div>`;
         return;
       }
 
-      prog.liste.forEach(exoKey => {
-        const exo = EXERCICES[exoKey];
-        const checkKey = `${state.selectedDay}-${exo.id}`;
-        const isDone = !!state.completedExos[checkKey];
-
+      s.items.forEach(id => {
+        const ex = EXOS[id];
+        const key = `${data.day}-${id}`;
+        const isDone = !!data.done[key];
         const card = document.createElement("div");
-        card.className = `exo-card ${isDone ? "completed" : ""}`;
+        card.className = "exo" + (isDone ? " done" : "");
         card.innerHTML = `
-          <div class="exo-img-wrap" onclick="ouvrirDetail('${exo.id}')" style="cursor:pointer;">
-            <img src="${exo.img}" alt="${exo.title}" />
-          </div>
+          <div class="exo-img"><img src="${ex.img}" alt="${ex.title}" /></div>
           <div class="exo-body">
             <div>
-              <span class="exo-tag">${exo.tag}</span>
-              <h3>${exo.title}</h3>
-              <div class="exo-prescription">${exo.prescription}</div>
-              <p class="exo-desc">${exo.short}</p>
+              <h3>${ex.title}</h3>
+              <div class="dose">${ex.dose}</div>
+              <div class="tip">${ex.tip}</div>
             </div>
-            <div class="exo-footer">
-              <button class="t-btn" onclick="ouvrirDetail('${exo.id}')">👁️ Détails</button>
-              <button class="btn-check ${isDone ? "checked" : ""}" onclick="toggleExo('${checkKey}')">
-                ${isDone ? "✅ Fait (Marge OK)" : "⬜ Valider"}
-              </button>
-            </div>
+            <button class="check-btn" onclick="toggleDone('${key}')">${isDone ? "Fait" : "Marquer fait"}</button>
           </div>`;
         grid.appendChild(card);
       });
     }
 
-    function toggleExo(key) {
-      if (state.completedExos[key]) delete state.completedExos[key];
-      else state.completedExos[key] = true;
-      sauvegarder();
-      renderCalendrier();
+    function toggleDone(key) {
+      data.done[key] = !data.done[key];
+      save();
       renderSeance();
-      renderBadges();
     }
 
-    function ouvrirDetail(exoKey) {
-      const exo = EXERCICES[exoKey];
-      document.getElementById("modal-title").textContent = exo.title;
-      document.getElementById("modal-img").src = exo.img;
-      document.getElementById("modal-prescription").textContent = exo.prescription;
-      document.getElementById("modal-details").innerText = exo.details;
-      document.getElementById("exo-modal").showModal();
-    }
+    let sec = 0;
+    let interval = null;
+    let down = false;
 
-    function renderBadges() {
-      const totalDone = Object.keys(state.completedExos).length;
-      const hasJourB = state.modes.slice(0, 5).includes("B");
-      const badges = [
-        { icon: "⚡", label: "Premier boost validé", unlocked: totalDone >= 1 },
-        { icon: "🧠", label: "Sagesse Hormétique (Jour B activé)", unlocked: hasJourB },
-        { icon: "🔥", label: "5 exercices complétés", unlocked: totalDone >= 5 },
-        { icon: "🛡️", label: "Week-end sanctuarisé", unlocked: state.modes[5] === "OFF" && state.modes[6] === "OFF" }
-      ];
-      document.getElementById("badges-row").innerHTML = badges.map(b =>
-        `<div class="badge-item ${b.unlocked ? "unlocked" : ""}"><span>${b.icon}</span><span>${b.label}</span></div>`
-      ).join("");
-    }
-
-    // Chronomètre & Compte à rebours
-    let timerSeconds = 0;
-    let timerInterval = null;
-    let countdownMode = false;
-
-    function formatTime(sec) {
+    function drawClock() {
       const m = String(Math.floor(sec / 60)).padStart(2, "0");
       const s = String(sec % 60).padStart(2, "0");
-      return `${m}:${s}`;
+      document.getElementById("time").textContent = `${m}:${s}`;
     }
 
-    function toggleTimer() {
-      const btn = document.getElementById("btn-start-timer");
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        btn.textContent = "▶️ Reprendre";
-      } else {
-        btn.textContent = "⏸️ Pause";
-        timerInterval = setInterval(() => {
-          if (countdownMode) {
-            if (timerSeconds > 0) timerSeconds--;
-            else {
-              clearInterval(timerInterval);
-              timerInterval = null;
-              btn.textContent = "▶️ Démarrer";
-              alert("⏰ Temps écoulé ! Passe à la phase suivante.");
-            }
-          } else {
-            timerSeconds++;
-          }
-          document.getElementById("timer-display").textContent = formatTime(timerSeconds);
-        }, 1000);
-      }
+    function startStop() {
+      if (interval) { clearInterval(interval); interval = null; return; }
+      interval = setInterval(() => {
+        if (down) {
+          if (sec > 0) sec--;
+          else { clearInterval(interval); interval = null; alert("Fin du bloc !"); }
+        } else {
+          sec++;
+        }
+        drawClock();
+      }, 1000);
     }
 
-    function lancerCompteARebours(sec) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      countdownMode = true;
-      timerSeconds = sec;
-      document.getElementById("timer-display").textContent = formatTime(timerSeconds);
-      toggleTimer();
+    function setCountdown(n) {
+      clearInterval(interval); interval = null;
+      down = true; sec = n; drawClock(); startStop();
     }
 
-    function resetTimer() {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      countdownMode = false;
-      timerSeconds = 0;
-      document.getElementById("timer-display").textContent = "00:00";
-      document.getElementById("btn-start-timer").textContent = "▶️ Démarrer";
+    function resetClock() {
+      clearInterval(interval); interval = null;
+      down = false; sec = 0; drawClock();
     }
 
-    function copierLienRaccourci() {
-      const baseUrl = window.location.origin + window.location.pathname;
-      const exemple = `${baseUrl}?sommeil=7.5&fc=58&resp=14&poids=87.0`;
-      navigator.clipboard?.writeText(exemple);
-      alert("URL modèle copiée pour ton Raccourci Apple :\n\n" + exemple);
+    function renderAll() {
+      renderDays();
+      renderVerdict();
+      renderSeance();
+      drawClock();
     }
 
-    lireParametresSanteURL();
-    recalculerBatterie();
-    renderCalendrier();
-    renderSeance();
+    renderAll();
   </script>
 </body>
 </html>
