@@ -120,38 +120,13 @@ details summary{cursor:pointer;color:#93c5fd;padding:6px 0}
 <div class="tabs">
   <button class="tab on" data-v="today">Aujourd'hui</button>
   <button class="tab" data-v="seance">Séance</button>
-  <button class="tab" data-v="repas">Repas</button>
   <button class="tab" data-v="videos">Vidéos</button>
   <button class="tab" data-v="suivi">Suivi</button>
 </div>
 
 <div class="view on" id="v-today">
   <div class="panel" id="tdCoach"></div>
-  <div class="panel" id="tdFast"></div>
-  <div class="panel" id="tdCal"></div>
   <button class="c-btn main" style="width:100%" onclick="document.querySelector('[data-v=seance]').click()">Aller à la séance du jour</button>
-</div>
-
-<div class="view" id="v-repas">
-  <div class="panel">
-    <div class="panel-title">Bilan du jour</div>
-    <div id="calSum"></div>
-    <div class="health-row"><div class="health-box"><label for="actives">Calories actives de la montre (kcal)</label><input type="number" inputmode="numeric" id="actives" onchange="setActives()" /></div></div>
-    <details><summary>Mon profil</summary>
-      <div class="health-row">
-        <div class="health-box"><label for="pAge">Âge</label><input type="number" id="pAge" onchange="saveProf()" /></div>
-        <div class="health-box"><label for="pTaille">Taille (cm)</label><input type="number" id="pTaille" onchange="saveProf()" /></div>
-      </div>
-    </details>
-  </div>
-  <div class="panel">
-    <div class="panel-title">Ajouter un repas</div>
-    <div class="form"><input id="mN" placeholder="Aliment ou repas" /><input id="mK" type="number" inputmode="numeric" placeholder="kcal" /><input id="mP" type="number" inputmode="numeric" placeholder="Protéines (g)" /></div>
-    <div class="c-btns"><button class="c-btn main" onclick="addMeal()">Ajouter</button><button class="c-btn" onclick="addMeal(true)">Ajouter + favori</button></div>
-    <div class="cat">Favoris</div><div id="favs" class="c-btns" style="margin-top:0"></div>
-    <div class="sub" style="margin-top:10px">Rappel : le pamplemousse est déconseillé avec certaines statines. Demande à ton pharmacien pour la tienne.</div>
-  </div>
-  <div class="panel"><div class="panel-title">Repas d'aujourd'hui</div><div id="mealList"></div></div>
 </div>
 
 <div class="view" id="v-seance">
@@ -289,7 +264,7 @@ const JOURS = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const DEF = {
   day:0, modes:["A","B","A","B","A","OFF","OFF"], done:{}, loads:{},
   health:{sommeil:7.5,fc:58,poids:87.0,hrv:"",ressenti:""},
-  hist:{}, g:{xp:0,badges:{},awarded:{},daily:{}}, act:{}, meals:{}, favs:[], fast:{start:null,goal:14,hist:[]}, prof:{age:47,taille:180}, videos:DEFAULT_VIDEOS, th:{sg:7,fg:65,so:6}
+  hist:{}, g:{xp:0,badges:{},awarded:{},daily:{}}, act:{}, videos:DEFAULT_VIDEOS, th:{sg:7,fg:65,so:6}
 };
 
 const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -347,7 +322,7 @@ function readUrlParams(){
     const a = extractNum(raw);
     if(!isNaN(a)){ data.act[iso(new Date())] = Math.round(a); up = true; }
   }
-  if(up){ snapshotHealth(); save(); history.replaceState({},document.title,window.location.pathname); }
+  if(up){ snapshotHealth(); if(data.health.sommeil>=8) unlock("sleep"); save(); history.replaceState({},document.title,window.location.pathname); }
 }
 function snapshotHealth(){
   data.hist[iso(new Date())] = Object.assign({}, data.health);
@@ -687,92 +662,17 @@ function renderBloc(){
   const i=blocInfo();
   $("blocInfo").innerHTML=`<b>Bloc du mois : ${BLOCS[i.b].n} (${i.b+1}/3)</b> • semaine ${i.w}/4<br>`+(i.deload?"🔻 <b>Semaine de décharge :</b> mêmes exercices, 2 séries au lieu de 3 ou 4, charges −10 %, loin de la limite.":"Squat et développé couché restent fixes pour suivre ta force ; les accessoires changent chaque mois.");
 }
-BADGES.fast=["🌙","Nuit de moine","Réussis un jeûne nocturne"];
 
 const tk=()=>iso(new Date());
-const meals=()=>data.meals[tk()]||[];
-const kg=()=>parseFloat(data.health.poids)||87;
-const bmr=()=>10*kg()+6.25*data.prof.taille-5*data.prof.age+5;
-function calStats(){
-  const m=meals(), eaten=m.reduce((a,x)=>a+x.k,0), prot=m.reduce((a,x)=>a+(x.p||0),0), act=data.act[tk()]||0, out=Math.round(bmr()+act);
-  return {eaten,prot,act,out,bilan:eaten-out,pT:Math.round(1.8*kg()),has:m.length>0};
-}
-function calVerdict(c){
-  if(!c.has) return ["#9ca3af","Ajoute tes repas pour voir ton bilan."];
-  const b=c.bilan;
-  if(b<-200) return ["#f59e0b","Déficit marqué : pour prendre du muscle, mange un peu plus, protéines en priorité."];
-  if(b<0) return ["#38bdf8","Presque à l'équilibre : bien si tu veux rester sec, léger manque pour le muscle."];
-  if(b<=300) return ["#22c55e","Zone muscle ✅ : léger surplus, idéal pour gagner en force."];
-  return ["#f59e0b","Au-dessus de +300 kcal : l'excédent part surtout en gras."];
-}
-function renderCal(){
-  const c=calStats(), v=calVerdict(c), sg=c.bilan>0?"+":"", pp=Math.min(100,Math.round(c.prot/c.pT*100));
-  $("calSum").innerHTML=`<div class="line">Mangé : <b>${c.eaten} kcal</b> • Dépensé : <b>${c.out} kcal</b> (base ${Math.round(bmr())} + activité ${c.act})</div>
-    <div class="big">${sg}${c.bilan} kcal</div>
-    <div class="verdict" style="border-left-color:${v[0]}">${v[1]}${c.act?"":" Saisis les calories actives de ta montre : ton travail physique compte."}</div>
-    <div class="line">Protéines : ${c.prot} / ${c.pT} g</div><div class="bar"><i style="width:${pp}%"></i></div>`;
-  $("actives").value=c.act||""; $("pAge").value=data.prof.age; $("pTaille").value=data.prof.taille;
-  $("favs").innerHTML=data.favs.length?data.favs.map((f,i)=>`<button class="c-btn" onclick="quickAdd(${i})">${esc(f.n)} • ${f.k} kcal</button><button class="c-btn" aria-label="Retirer le favori" onclick="delFav(${i})">✕</button>`).join(""):'<span class="sub">Aucun favori. Coche « Ajouter + favori ».</span>';
-  $("mealList").innerHTML=meals().length?meals().map((m,i)=>`<div class="vid"><div>${esc(m.n)}<small>${m.k} kcal • ${m.p||0} g de protéines</small></div><div><button onclick="starMeal(${i})" aria-label="Ajouter aux favoris">☆</button> <button onclick="delMeal(${i})" aria-label="Supprimer">✕</button></div></div>`).join(""):'<span class="sub">Rien pour l\'instant.</span>';
-}
-function pushMeal(m){ (data.meals[tk()]=data.meals[tk()]||[]).push(m); award("meal|"+tk(),5); save(); renderAll(); }
-function addMeal(fav){
-  const n=$("mN").value.trim()||"Repas", k=parseFloat($("mK").value), p=parseFloat($("mP").value)||0;
-  if(isNaN(k)||k<0){ toast("Indique les calories (kcal)."); return; }
-  const m={n,k:Math.round(k),p:Math.round(p)};
-  if(fav&&!data.favs.some(f=>f.n===n&&f.k===m.k)) data.favs.push(m);
-  ["mN","mK","mP"].forEach(id=>$(id).value=""); pushMeal(m);
-}
-function quickAdd(i){ pushMeal(Object.assign({},data.favs[i])); }
-function starMeal(i){ const m=meals()[i]; if(m&&!data.favs.some(f=>f.n===m.n&&f.k===m.k)){data.favs.push({n:m.n,k:m.k,p:m.p});save();renderCal();toast("⭐ Ajouté aux favoris");} }
-function delMeal(i){ meals().splice(i,1); save(); renderAll(); }
-function delFav(i){ data.favs.splice(i,1); save(); renderAll(); }
-function setActives(){ const a=parseFloat($("actives").value); data.act[tk()]=isNaN(a)?0:Math.round(a); save(); renderAll(); }
-function saveProf(){ const a=parseInt($("pAge").value,10), t=parseInt($("pTaille").value,10); if(a>0)data.prof.age=a; if(t>0)data.prof.taille=t; save(); renderAll(); }
-
-const hm=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0");};
-function fastStart(){ data.fast.start=Date.now(); renderFast.al=false; save(); renderAll(); }
-function fastEnd(){
-  const f=data.fast; if(!f.start) return;
-  const h=(Date.now()-f.start)/36e5;
-  f.hist.push({s:f.start,e:Date.now()}); f.hist=f.hist.slice(-30); f.start=null;
-  if(h>=f.goal && award("fast|"+tk(),20)){ unlock("fast"); toast("🌙 Jeûne de "+h.toFixed(1)+" h réussi ! +20 XP"); confetti(); }
-  save(); renderAll();
-}
-function setGoal(v){ data.fast.goal=parseInt(v,10)||14; save(); renderAll(); }
-function renderFast(){
-  const f=data.fast, goalMs=f.goal*36e5;
-  const sel=`<label class="sub">Objectif <select style="width:auto" onchange="setGoal(this.value)">${[12,14,16].map(x=>`<option ${x===f.goal?"selected":""} value="${x}">${x} h</option>`).join("")}</select></label>`;
-  if(f.start){
-    const el=Date.now()-f.start, end=new Date(f.start+goalMs), pct=Math.min(100,Math.round(el/goalMs*100));
-    const hh=String(end.getHours()).padStart(2,"0")+":"+String(end.getMinutes()).padStart(2,"0");
-    if(el>=goalMs && el-goalMs<12e4 && !renderFast.al){ renderFast.al=true; toast("✅ Cuisine rouverte : tu peux manger !"); }
-    $("tdFast").innerHTML=`<div class="panel-title">🌙 Jeûne nocturne</div><div class="big">${hm(el)}</div>
-      <div class="line">${el<goalMs?`⛔ Plus rien à manger jusqu'à ${hh}. Encore ${hm(goalMs-el)}.`:"✅ Objectif atteint : tu peux rouvrir la cuisine."}</div>
-      <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="c-btns"><button class="c-btn main" onclick="fastEnd()">☀️ Cuisine rouverte</button></div>${sel}`;
-  } else {
-    const l=f.hist[f.hist.length-1];
-    $("tdFast").innerHTML=`<div class="panel-title">🌙 Jeûne nocturne</div>
-      <div class="line">${l?`Dernier jeûne : <b>${hm(l.e-l.s)}</b>.`:"Après ton dernier repas du soir, lance le compteur."}</div>
-      <div class="c-btns"><button class="c-btn main" onclick="fastStart()">🌙 Cuisine fermée</button></div>${sel}`;
-  }
-}
-setInterval(()=>{ if(data.fast.start) renderFast(); },30000);
-
 function renderToday(){
   const h=new Date().getHours(), g=h<11?"Bonjour":h<18?"Bon après-midi":"Bonsoir", l=level(), st=streak();
-  const N={A:"Jour A",B:"Jour B léger",OFF:"Repos"}, plan=data.modes[todayIdx()], reco=recoMode(), i=blocInfo();
+  const N={A:"Jour A",B:"Jour B léger",OFF:"Repos"}, plan=data.modes[todayIdx()], reco=recoMode(), i=blocInfo(), act=data.act[tk()]||0;
   $("tdCoach").innerHTML=`<div class="panel-title">${g} 👋</div>
     <div class="line">${SAY[l][new Date().getDate()%3]}</div>
     <div class="line">🗓️ Prévu : <b>${N[plan]}</b>${plan!==reco?` • recommandé : <b>${N[reco]}</b>`:" • ça colle avec ta forme"}</div>
     <div class="line">🔥 ${st>0?st+" jour"+(st>1?"s":"")+" d'affilée : ne casse pas la chaîne !":"Une séance aujourd'hui lance ta série."}</div>
-    <div class="line">⚖️ ${data.health.poids} kg • 😴 ${data.health.sommeil} h • ❤️ ${data.health.fc} bpm</div>
-    ${i.deload?'<div class="line">🔻 Semaine de décharge : vas-y plus doux.</div>':""}
-    <div class="sub" style="margin-top:8px">En cas de douleurs musculaires inhabituelles ou d'urines très foncées, arrête et préviens ton médecin (traitement par statine).</div>`;
-  const c=calStats(), v=calVerdict(c);
-  $("tdCal").innerHTML=`<div class="panel-title">🍽️ Bilan du jour</div><div class="big">${c.bilan>0?"+":""}${c.bilan} kcal</div><div class="line">${v[1]}</div><div class="line">Protéines : ${c.prot} / ${c.pT} g</div>
-    <div class="c-btns"><button class="c-btn" onclick="document.querySelector('[data-v=repas]').click()">Ajouter un repas</button></div>`;
+    <div class="line">⚖️ ${data.health.poids} kg • 😴 ${data.health.sommeil} h • ❤️ ${data.health.fc} bpm • ⚡ ${act} kcal</div>
+    ${i.deload?'<div class="line">🔻 Semaine de décharge : vas-y plus doux.</div>':""}`;
 }
 
 applyRotation();
@@ -784,8 +684,6 @@ function renderAll(){
   renderVideos();
   renderGame();
   renderBloc();
-  renderFast();
-  renderCal();
   renderToday();
 }
 
