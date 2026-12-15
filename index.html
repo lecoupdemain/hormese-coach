@@ -17,8 +17,8 @@ h1{font-size:1.4rem}
 .links{display:flex;flex-wrap:wrap;gap:8px}
 .links a,.links button{text-decoration:none;color:#052e16;background:#22c55e;padding:11px 14px;border-radius:10px;font-size:.9rem}
 .rule{background:#1e3a5f;border-left:4px solid #38bdf8;padding:10px 14px;border-radius:10px;font-size:.9rem;margin-bottom:12px}
-.tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
-.tab{flex:1;padding:12px;border-radius:10px;background:#1f2937;white-space:nowrap;min-width:92px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:12px;border-radius:10px;background:#1f2937}
 .tab.on{background:#38bdf8;color:#082f49}
 .view{display:none}.view.on{display:block}
 .panel{background:#1f2937;border-radius:14px;padding:18px;margin-bottom:18px}
@@ -47,10 +47,7 @@ input,select{width:100%;padding:9px;border-radius:8px;border:1px solid #4b5563;b
 .c-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .c-btn{padding:12px 14px;border-radius:10px;background:#374151;font-size:.92rem}
 .c-btn.main{background:#38bdf8;color:#082f49;font-weight:600}
-.c-btn.ok-btn{background:#22c55e;color:#052e16;font-weight:600}
 .c-btn:hover{background:#4b5563}.c-btn.main:hover{background:#7dd3fc}
-.fast-box{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;background:#111827;border:1px solid #374151;border-radius:12px;padding:14px;margin-top:8px}
-.fast-time{font-size:2rem;font-variant-numeric:tabular-nums;color:#86efac;font-weight:700}
 .exo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .exo{background:#1f2937;border-radius:14px;overflow:hidden;border:2px solid transparent;display:flex;flex-direction:column}
 .exo.done{border-color:#22c55e;opacity:.85}
@@ -60,19 +57,6 @@ input,select{width:100%;padding:9px;border-radius:8px;border:1px solid #4b5563;b
 .exo h3{font-size:1.05rem;margin-bottom:4px}
 .dose{color:#86efac;font-size:.9rem;margin-bottom:6px}
 .tip{color:#d1d5db;font-size:.88rem;line-height:1.4}
-.exo-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.mini-btn{background:#374151;color:#e5e7eb;border-radius:8px;padding:7px 10px;min-height:36px;font-size:.84rem}
-.mini-btn:hover{background:#4b5563}
-.guide-box{background:#111827;border-left:3px solid #38bdf8;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:.84rem;line-height:1.45;color:#e5e7eb}
-.guide-box p{margin-bottom:6px}
-.guide-box p:last-child{margin-bottom:0}
-.prog-box{background:#111827;border-radius:10px;padding:10px;margin-top:8px;border:1px solid #374151}
-.prog-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
-.p-btn{padding:8px 6px;min-height:36px;border-radius:8px;font-size:.8rem;font-weight:600}
-.p-easy{background:#166534;color:#dcfce7}
-.p-ok{background:#1d4ed8;color:#dbeafe}
-.p-hard{background:#b45309;color:#fef3c7}
-.prog-msg{font-size:.82rem;color:#86efac;margin-top:7px;line-height:1.35}
 .load{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#d1d5db}
 .load input{width:90px}
 .check-btn{width:100%;padding:12px;border-radius:10px;background:#374151}
@@ -109,18 +93,30 @@ details summary{cursor:pointer;color:#93c5fd;padding:6px 0}
 .exo.done .check-btn{animation:pop .35s}
 @keyframes pop{50%{transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.exo.done .check-btn{animation:none}.toast,.bar i{transition:none}}
+.tabs{overflow-x:auto}.tab{white-space:nowrap;min-width:92px}
 .big{font-size:2rem;font-variant-numeric:tabular-nums;color:#38bdf8}
 .line{margin:6px 0;font-size:.95rem}
+#clock[data-ph=fast]{background:#7c2d12}#clock[data-ph=slow]{background:#14532d}#clock[data-ph=rest]{background:#1e3a5f}
+.mini{display:none;position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));background:#0c4a6e;color:#e0f2fe;border:2px solid #38bdf8;border-radius:99px;padding:8px 14px;font-weight:700;font-variant-numeric:tabular-nums;z-index:18}
+.exo-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mini-btn{background:#374151;color:#e5e7eb;border-radius:8px;padding:7px 10px;min-height:36px;font-size:.84rem}
+.guide-box{background:#111827;border-left:3px solid #38bdf8;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:.86rem;line-height:1.5;color:#e5e7eb}
+.guide-box p{margin-bottom:6px}.guide-box p:last-child{margin-bottom:0}
+.prog-box{background:#111827;border-radius:10px;padding:10px;margin-top:8px;border:1px solid #374151;font-size:.82rem;color:#d1d5db}
+.prog-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.p-btn{padding:8px 6px;min-height:40px;border-radius:8px;font-size:.8rem;font-weight:600}
+.p-easy{background:#166534;color:#dcfce7}.p-ok{background:#1d4ed8;color:#dbeafe}.p-hard{background:#b45309;color:#fef3c7}
 </style>
 </head>
 <body>
 <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="mini" class="mini" onclick="document.getElementById('clock').scrollIntoView({behavior:'smooth'})"></div>
 
 <div class="top">
   <div>
     <h1>Hormèse Coach</h1>
-    <div class="sub">30–40 min du lundi au vendredi • Jeûne 16 h &amp; semaine tranquille</div>
+    <div class="sub">30–40 min du lundi au vendredi • Week-end tranquille</div>
   </div>
   <div class="links">
     <a href="shortcuts://run-shortcut?name=HormeseSync">Importer Santé / Renpho</a>
@@ -129,21 +125,58 @@ details summary{cursor:pointer;color:#93c5fd;padding:6px 0}
 
 <div class="hud" id="hud"></div>
 
-<div class="rule">Règle d'hormèse : garde 2 à 3 répétitions en réserve, évite l'épuisement systématique et adapte la séance à ta récupération du jour.</div>
+<div class="rule"><b>Règle d'hormèse :</b> garde 2 à 3 répétitions en réserve, évite l'épuisement systématique et adapte la séance à ta récupération du jour.</div>
 <div class="notice" id="offline">Pas de connexion : l'appli, ton planning et ton historique fonctionnent, mais les vidéos YouTube sont indisponibles.</div>
 <div class="notice" id="storeWarn">Le stockage local est indisponible : tes données ne seront pas conservées après fermeture.</div>
 
 <div class="tabs">
   <button class="tab on" data-v="today">Aujourd'hui</button>
   <button class="tab" data-v="seance">Séance</button>
+  <button class="tab" data-v="repas">Repas</button>
   <button class="tab" data-v="videos">Vidéos</button>
   <button class="tab" data-v="suivi">Suivi</button>
 </div>
 
+<!-- SÉANCE -->
 <div class="view on" id="v-today">
   <div class="panel" id="tdCoach"></div>
-  <div class="panel" id="fastPanel"></div>
+  <div class="panel" id="tdFast"></div>
+  <div class="panel" id="tdCal"></div>
+  <div class="panel"><details><summary>📖 Comment ça marche ?</summary><div class="guide-box">
+    <p><b>🚦 Feu tricolore :</b> ton sommeil, ton cœur au repos et ton ressenti donnent vert (Jour A), orange (Jour B léger) ou rouge (repos). C'est un conseil, pas un ordre.</p>
+    <p><b>⭐ XP et niveaux :</b> exercice fait +10, séance complète +50, charge notée +5, défi +15, repas noté +5, jeûne réussi +20. Chaque gain n'est compté qu'une seule fois.</p>
+    <p><b>🔥 Série :</b> nombre de jours d'entraînement d'affilée. Le week-end ne la casse pas.</p>
+    <p><b>🌙 Jeûne :</b> appuie sur « Cuisine fermée » après ton dîner. L'appli compte et sonne à l'objectif, mais seulement si elle est ouverte : un site web ne peut pas sonner quand il est fermé. Lance donc aussi un minuteur dans l'app Horloge de l'iPhone.</p>
+    <p><b>💊 Statine :</b> en cas de douleurs musculaires inhabituelles ou d'urines très foncées, arrête et préviens ton médecin. Pour le jeûne, demande-lui si ton traitement doit être pris avec un repas.</p>
+  </div></details></div>
   <button class="c-btn main" style="width:100%" onclick="document.querySelector('[data-v=seance]').click()">Aller à la séance du jour</button>
+</div>
+
+<div class="view" id="v-repas">
+  <div class="panel">
+    <div class="panel-title">Bilan du jour</div>
+    <div id="calSum"></div>
+    <div class="health-row"><div class="health-box"><label for="actives">Calories actives de la montre (kcal)</label><input type="number" inputmode="numeric" id="actives" onchange="setActives()" /></div></div>
+    <details><summary>Mon profil</summary>
+      <div class="health-row">
+        <div class="health-box"><label for="pAge">Âge</label><input type="number" id="pAge" onchange="saveProf()" /></div>
+        <div class="health-box"><label for="pTaille">Taille (cm)</label><input type="number" id="pTaille" onchange="saveProf()" /></div>
+      </div>
+    </details>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Ajouter un repas</div>
+    <div class="form"><input id="mN" placeholder="Aliment ou repas" /><input id="mK" type="number" inputmode="numeric" placeholder="kcal" /><input id="mP" type="number" inputmode="numeric" placeholder="Protéines (g)" /></div>
+    <div class="c-btns"><button class="c-btn main" onclick="addMeal()">Ajouter</button><button class="c-btn" onclick="addMeal(true)">Ajouter + favori</button></div>
+    <div class="cat">Favoris</div><div id="favs" class="c-btns" style="margin-top:0"></div>
+    <div class="sub" style="margin-top:10px">Rappel : le pamplemousse est déconseillé avec certaines statines. Demande à ton pharmacien pour la tienne.</div>
+  </div>
+  <div class="panel"><div class="panel-title">Repas d'aujourd'hui</div><div id="mealList"></div></div>
+  <div class="panel"><details><summary>📖 Comment ça marche ?</summary><div class="guide-box">
+    <p><b>Dépensé</b> = métabolisme de base (ce que ton corps brûle au repos, calculé avec ton poids, ta taille et ton âge) + les calories actives de ta montre. <b>Bilan</b> = mangé − dépensé.</p>
+    <p><b>Pour prendre du muscle :</b> vise un bilan de 0 à +300 kcal et environ 1,8 g de protéines par kg.</p>
+    <p><b>Attention :</b> les calories de la montre sont une estimation (15 à 30 % d'écart). Ce qui compte, c'est l'évolution de ton poids sur 2 à 3 semaines.</p>
+  </div></details></div>
 </div>
 
 <div class="view" id="v-seance">
@@ -200,13 +233,30 @@ details summary{cursor:pointer;color:#93c5fd;padding:6px 0}
       <button class="c-btn" onclick="setStopwatch()">Chronomètre</button>
       <button class="c-btn" onclick="startIntervals()">Tapis : 6 × (2 min lent + 1 min rapide)</button>
     </div>
+    <div class="c-btns">
+      <button class="c-btn" id="sndBtn" onclick="toggleSnd()"></button>
+      <button class="c-btn" id="voiceBtn" onclick="toggleVoice()"></button>
+      <button class="c-btn" onclick="testSound()">🧪 Tester le son</button>
+      <details style="width:100%"><summary>🎧 Que veulent dire les sons ?</summary><div class="guide-box">
+        <p>🐢 <b>2 bips graves</b> : passe en allure lente. 🐇 <b>3 bips aigus</b> : accélère ! ⏱️ <b>tic-tic-tic</b> : les 3 dernières secondes. 🎉 <b>3 bips</b> à la fin : c'est terminé.</p>
+        <p>Les sons sont lus comme de la musique : ils devraient sonner même avec le bouton silence de l'iPhone et continuer écran verrouillé une fois le chrono lancé. Appuie sur « Tester le son » pour vérifier sur ton téléphone. La voix et le vibreur ne marchent que si l'appli reste affichée.</p>
+      </div></details>
+    </div>
   </div>
 
   <div class="rule" id="blocInfo"></div>
+  <div class="panel"><details><summary>📖 Comprendre ta séance</summary><div class="guide-box">
+    <p><b>Répétition (rep) :</b> un mouvement complet, aller et retour. <b>Série :</b> plusieurs reps à la suite. <b>Repos :</b> la pause entre deux séries (bouton ⏱️ sur chaque fiche : le chrono sonne tout seul).</p>
+    <p><b>Reps en réserve :</b> arrête-toi quand il te resterait 2 ou 3 reps. C'est ça, l'hormèse : un stress utile qui rend plus fort, sans t'épuiser.</p>
+    <p><b>Charge :</b> note ton poids en kg. Après ta série, touche « Calculer la suite » et dis si c'était facile, nickel ou dur : l'appli te propose la charge de la prochaine fois.</p>
+    <p><b>Semaine de décharge :</b> une semaine sur quatre, tu fais moitié moins de séries. Ton corps en profite pour progresser.</p>
+    <p><b>Marque « Fait » après chaque exercice :</b> tu gagnes des XP et tu fais avancer ta série.</p>
+  </div></details></div>
   <h2 id="seance-titre" style="font-size:1.15rem;margin-bottom:12px"></h2>
   <div class="exo-grid" id="exo-grid"></div>
 </div>
 
+<!-- VIDÉOS -->
 <div class="view" id="v-videos">
   <div class="panel">
     <div class="panel-title">Vidéos sur l'hormèse</div>
@@ -225,6 +275,7 @@ details summary{cursor:pointer;color:#93c5fd;padding:6px 0}
   </div>
 </div>
 
+<!-- SUIVI -->
 <div class="view" id="v-suivi">
   <div class="panel"><div class="panel-title">Succès</div><div class="badges" id="badges"></div></div>
   <div class="panel">
@@ -252,118 +303,17 @@ details summary{cursor:pointer;color:#93c5fd;padding:6px 0}
 </div>
 
 <script>
-const FAST_SEC = 16 * 3600;
 const EXOS = {
-  treadmill_A:{
-    img:"tapisdecourse.png",fallbackImg:"tapis de course.png",
-    title:"Tapis fractionné (20 min)",
-    dose:"6 à 7 cycles : 2 min à 6 km/h + 1 min à 12 km/h",
-    tip:"Pic court et net, puis retour souple. Garde toujours de la marge sur le souffle.",
-    tapis:true,
-    guide:{
-      how:"Enchaîne 2 minutes de marche rapide ou trottinement calme (6 km/h), puis 1 minute plus dynamique (12 km/h) si le tapis et tes jambes suivent bien. Répète 6 à 7 fois.",
-      count:"1 cycle = 2 min lent + 1 min rapide. Pas de répétitions à compter, c'est un travail au chrono.",
-      home:"Tu peux adapter la vitesse à ton tapis et à ta forme du jour : l'idée c'est une accélération courte sans te mettre dans le rouge."
-    }
-  },
-  treadmill_B:{
-    img:"tapisdecourse.png",fallbackImg:"tapis de course.png",
-    title:"Tapis doux ou pente (20 min)",
-    dose:"6–7 km/h avec légère pente (2 à 4 %)",
-    tip:"Parfait quand les jambes sont lourdes ou que la journée s'annonce chargée.",
-    tapis:true,
-    guide:{
-      how:"Marche à allure régulière et confortable pendant 20 minutes avec une pente douce. Garde le buste droit et ne t'appuie pas comme un poids mort sur les mains.",
-      count:"C'est une durée continue de 20 minutes (ou par tranches de 5–10 minutes si tu préfères).",
-      home:"Si tu fais ça sur sol plat ou en extérieur, garde un rythme de marche tonique mais fluide."
-    }
-  },
-  squat:{
-    img:"squat.png",title:"Squat barre dans la cage",
-    dose:"4 séries × 5 reps • Repos 2 min (force)",
-    tip:"Dos droit, fesses en arrière, descente maîtrisée, 2–3 reps en réserve.",
-    load:true,step:2.5,
-    guide:{
-      how:"Pieds écartés environ largeur d'épaules, pousse les fesses vers l'arrière et plie les genoux comme pour t'asseoir sur une chaise. Remonte en poussant dans tes pieds, dos bien gainé.",
-      count:"1 aller-retour complet (descente + remontée) = 1 répétition. Fais-en 5, repose-toi 2 minutes, et recommence 4 fois au total.",
-      home:"Sans barre lourde : fais-le au poids du corps, devant une chaise (tu effleures l'assise et tu remontes), ou avec une charge légère tenue contre la poitrine."
-    }
-  },
-  bench:{
-    img:"bench.png",title:"Développé couché sur banc",
-    dose:"4 séries × 5 reps • Repos 2 min (force)",
-    tip:"Barre vers le milieu de la poitrine, coudes un peu rentrés, mouvement propre.",
-    load:true,step:2,
-    guide:{
-      how:"Allongé sur le dos, pieds bien posés au sol, descends la charge de façon contrôlée vers le milieu de la poitrine puis pousse vers le haut sans claquer les coudes.",
-      count:"1 descente + 1 poussée = 1 répétition. Fais 5 répétitions = 1 série, prends 2 minutes de repos, et fais 4 séries.",
-      home:"Si tu n'as pas de banc et de grosse barre : fais des pompes (surélevées sur une table ou un canapé si besoin) ou un développé léger au sol."
-    }
-  },
-  landmine:{
-    img:"landmine.png",title:"Tirage au landmine",
-    dose:"3 séries × 10 reps • Repos 1m30",
-    tip:"Buste penché, dos neutre, tire vers le bas du sternum en serrant le dos.",
-    load:true,step:2,
-    guide:{
-      how:"Buste légèrement incliné vers l'avant, dos droit et verrouillé, tire la charge vers le bas du sternum en serrant les omoplates, puis redescends doucement.",
-      count:"1 tirage + 1 retour contrôlé = 1 répétition. Fais 10 répétitions, repose-toi 1 min 30, recommence 3 fois.",
-      home:"À la maison, tu peux faire un tirage buste penché avec deux bouteilles d'eau, un sac à dos ou une sangle/élastique."
-    }
-  },
-  pulldown:{
-    img:"pulldown.png",title:"Tirage poulie haute",
-    dose:"3 séries × 10 reps • Repos 1m30",
-    tip:"Tire la barre vers le haut de la poitrine sans balancer le buste.",
-    load:true,step:2,
-    guide:{
-      how:"Assis ou stable, tire la barre vers le haut de la poitrine en abaissant les épaules, sans te rejeter en arrière.",
-      count:"1 tirage vers la poitrine + remontée contrôlée = 1 répétition. 10 reps par série, 3 séries au total, 1 min 30 de repos entre chaque.",
-      home:"Sans poulie : utilise un élastique accroché en hauteur ou fais du gainage / rowing buste penché."
-    }
-  },
-  kettlebell:{
-    img:"kettlebell.png",title:"Swing kettlebell (8 kg)",
-    dose:"3 séries × 12 à 15 reps • Repos 1 min",
-    tip:"Impulsion sèche des hanches, bras détendus, mouvement vif mais propre.",
-    load:true,step:2,
-    guide:{
-      how:"Le mouvement part des hanches (comme un coup de bassin dynamique), pas des bras. Les bras servent juste à tenir la charge qui monte à hauteur de poitrine par l'élan des hanches.",
-      count:"1 balancier complet (aller + retour) = 1 répétition. Vise entre 12 et 15 reps par série, 1 minute de repos, 3 séries.",
-      home:"Si tu n'as pas de kettlebell : fais un mouvement de hanche léger avec une petite charge tenue à deux mains, ou reste sur un travail doux au poids du corps."
-    }
-  },
-  pushups:{
-    img:"pushups.png",title:"Pompes sur poignées",
-    dose:"3 séries × 8 à 12 reps • Repos 1 min",
-    tip:"Corps gainé, poignets neutres, sans aller jusqu'à l'échec.",
-    guide:{
-      how:"Mains sur les poignées (ou au sol), corps aligné de la tête aux talons, abdos serrés. Descends la poitrine vers le sol en contrôlant, puis repousse.",
-      count:"1 descente + 1 poussée = 1 répétition. Fais entre 8 et 12 répétitions, prends 1 minute de repos, et fais 3 séries. Arrête-toi tant que tu gardes 2–3 reps en réserve.",
-      home:"Tu peux faire les pompes les mains surélevées (sur un rebord solide ou un canapé) pour rendre l'exercice plus accessible."
-    }
-  },
-  curl:{
-    img:"curl.png",title:"Curl barre EZ",
-    dose:"3 séries × 10 reps • Repos 1 min",
-    tip:"Coudes fixes près du corps, charge modérée, descente contrôlée.",
-    load:true,step:1.5,
-    guide:{
-      how:"Garde tes coudes collés sur les côtés du buste et fais monter la charge vers l'avant des épaules sans balancer le dos.",
-      count:"1 montée + 1 descente lente = 1 répétition. 10 répétitions par série, 1 minute de repos, 3 séries.",
-      home:"À la maison, fais-le avec deux bouteilles d'eau ou de petits poids légers, en gardant les coudes bien fixes."
-    }
-  },
-  plank:{
-    img:"plank.png",title:"Gainage planche",
-    dose:"3 × 30 sec • Repos 45 sec",
-    tip:"Abdos et fessiers engagés, bassin aligné, respiration calme.",
-    guide:{
-      how:"En appui sur les avant-bras (ou les mains) et les pointes de pieds, garde le corps bien droit sans creuser le bas du dos ni lever les fesses trop haut. Respire calmement.",
-      count:"C'est un temps à tenir : 30 secondes = 1 série. Pose-toi 45 secondes, et recommence 3 fois.",
-      home:"Si 30 secondes sont durs sur les pieds, pose les genoux au sol tout en gardant le bassin aligné."
-    }
-  }
+  treadmill_A:{img:"tapisdecourse.png",title:"Tapis fractionné (20 min)",dose:"6 à 7 cycles : 2 min à 6 km/h + 1 min à 12 km/h",tip:"Pic court et net, puis retour souple. Garde toujours de la marge sur le souffle.",tapis:true},
+  treadmill_B:{img:"tapisdecourse.png",title:"Tapis doux ou pente (20 min)",dose:"6–7 km/h avec légère pente (2 à 4 %)",tip:"Parfait quand les jambes sont lourdes ou que la journée s'annonce chargée.",tapis:true},
+  squat:{img:"squat.png",title:"Squat barre dans la cage",dose:"4 séries × 5 reps • Repos 2 min (force)",tip:"Dos droit, fesses en arrière, descente maîtrisée, 2–3 reps en réserve.",load:true},
+  bench:{img:"bench.png",title:"Développé couché sur banc",dose:"4 séries × 5 reps • Repos 2 min (force)",tip:"Barre vers le milieu de la poitrine, coudes un peu rentrés, mouvement propre.",load:true},
+  landmine:{img:"landmine.png",title:"Tirage au landmine",dose:"3 séries × 10 reps • Repos 1m30",tip:"Buste penché, dos neutre, tire vers le bas du sternum en serrant le dos.",load:true},
+  pulldown:{img:"pulldown.png",title:"Tirage poulie haute",dose:"3 séries × 10 reps • Repos 1m30",tip:"Tire la barre vers le haut de la poitrine sans balancer le buste.",load:true},
+  kettlebell:{img:"kettlebell.png",title:"Swing kettlebell (8 kg)",dose:"3 séries × 12 à 15 reps • Repos 1 min",tip:"Impulsion sèche des hanches, bras détendus, mouvement vif mais propre.",load:true},
+  pushups:{img:"pushups.png",title:"Pompes sur poignées",dose:"3 séries × 8 à 12 reps • Repos 1 min",tip:"Corps gainé, poignets neutres, sans aller jusqu'à l'échec."},
+  curl:{img:"curl.png",title:"Curl barre EZ",dose:"3 séries × 10 reps • Repos 1 min",tip:"Coudes fixes près du corps, charge modérée, descente contrôlée.",load:true},
+  plank:{img:"plank.png",title:"Gainage planche",dose:"3 × 30 sec • Repos 45 sec",tip:"Abdos et fessiers engagés, bassin aligné, respiration calme."}
 };
 const SEANCES = {
   A:{titre:"Jour A — Coup de fouet & renfo ciblé (35–40 min)",items:["treadmill_A","squat","bench","landmine","plank"]},
@@ -382,10 +332,10 @@ const JOURS = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const DEF = {
   day:0, modes:["A","B","A","B","A","OFF","OFF"], done:{}, loads:{},
   health:{sommeil:7.5,fc:58,poids:87.0,hrv:"",ressenti:""},
-  hist:{}, g:{xp:0,badges:{},awarded:{},daily:{}}, act:{}, videos:DEFAULT_VIDEOS, th:{sg:7,fg:65,so:6},
-  fast:{active:false,startAt:0,durationSec:FAST_SEC,doneDays:{}}
+  hist:{}, g:{xp:0,badges:{},awarded:{},daily:{}}, act:{}, meals:{}, favs:[], fast:{start:null,goal:16,alarmed:false,hist:[]}, next:{}, snd:{on:true,voice:true}, prof:{age:47,taille:180}, videos:DEFAULT_VIDEOS, th:{sg:7,fg:65,so:6}
 };
 
+/* ---------- Dates ---------- */
 const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function weekDates(){
   const n = new Date(), off = n.getDay()===0 ? 6 : n.getDay()-1;
@@ -394,6 +344,7 @@ function weekDates(){
 const todayIdx = () => {const g=new Date().getDay();return g===0?6:g-1;};
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+/* ---------- Stockage ---------- */
 let storeOK = true;
 function load(){
   let d = null;
@@ -416,76 +367,7 @@ function save(){
   catch(e){ document.getElementById("storeWarn").style.display="block"; }
 }
 
-const openGuides = {};
-const openProg = {};
-const progFeedback = {};
-
-function fmtHMS(secs){
-  const s = Math.max(0, Math.floor(secs));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");
-}
-function fmtEndHour(startMs, durSec){
-  const end = new Date(startMs + durSec * 1000);
-  return String(end.getHours()).padStart(2,"0")+"h"+String(end.getMinutes()).padStart(2,"0");
-}
-function startFast16h(){
-  data.fast.active = true;
-  data.fast.startAt = Date.now();
-  data.fast.durationSec = FAST_SEC;
-  save();
-  toast("⏱️ Jeûne 16 h lancé ! Fin prévue vers " + fmtEndHour(data.fast.startAt, data.fast.durationSec));
-  renderFast();
-}
-function stopFast16h(){
-  data.fast.active = false;
-  save();
-  renderFast();
-}
-function toggleFastDayDone(){
-  const dt = iso(new Date());
-  data.fast.doneDays = data.fast.doneDays || {};
-  data.fast.doneDays[dt] = !data.fast.doneDays[dt];
-  if(data.fast.doneDays[dt]) award("fast|"+dt, 15);
-  save();
-  renderFast();
-  renderGame();
-}
-function renderFast(){
-  const box = document.getElementById("fastPanel");
-  if(!box) return;
-  const dt = iso(new Date());
-  const isDoneToday = !!(data.fast.doneDays && data.fast.doneDays[dt]);
-  let statusLine = "Prêt à lancer ta fenêtre de 16 heures sans manger (eau, café ou thé nature autorisés).";
-  let timerTxt = "16:00:00";
-  if(data.fast.active){
-    const elapsedSec = (Date.now() - data.fast.startAt) / 1000;
-    const remSec = Math.max(0, (data.fast.durationSec || FAST_SEC) - elapsedSec);
-    timerTxt = fmtHMS(remSec);
-    if(remSec <= 0){
-      statusLine = "🎉 Objectif 16 h atteint ! Tu peux valider ta journée ci-dessous.";
-    } else {
-      statusLine = "En cours • Fin estimée à " + fmtEndHour(data.fast.startAt, data.fast.durationSec || FAST_SEC);
-    }
-  }
-  box.innerHTML = `
-    <div class="panel-title">Jeûne intermittent (16 h)</div>
-    <div class="fast-box">
-      <div>
-        <div class="fast-time" id="fastCountdown">${timerTxt}</div>
-        <div class="sub">${esc(statusLine)}</div>
-      </div>
-      <div class="c-btns" style="margin-top:0">
-        <button type="button" class="c-btn main" onclick="startFast16h()">Lancer 16 h</button>
-        ${data.fast.active?`<button type="button" class="c-btn" onclick="stopFast16h()">Arrêter</button>`:""}
-        <button type="button" class="c-btn ${isDoneToday?"ok-btn":""}" onclick="toggleFastDayDone()">${isDoneToday?"16 h validé ✓":"Valider 16 h (+15 XP)"}</button>
-      </div>
-    </div>`;
-}
-setInterval(()=>{ if(data.fast && data.fast.active) renderFast(); }, 1000);
-
+/* ---------- Paramètres URL (Raccourcis) ---------- */
 function parseSleep(v){
   v=String(v).trim().toLowerCase();
   const hm=v.match(/^(\d+)\s*(?:h|hr|heure)[a-z]*\s*(\d+)?/);
@@ -494,29 +376,18 @@ function parseSleep(v){
   if(!hm){ if(x>1000) x/=3600; else if(x>24) x/=60; }
   return Math.round(x*10)/10;
 }
-function extractNum(v){
-  const m = String(v).replace(",", ".").match(/-?\d+(\.\d+)?/);
-  return m ? parseFloat(m[0]) : NaN;
-}
 
 function readUrlParams(){
   const p = new URLSearchParams(window.location.search); let up = false;
-  const num = (k,f) => { if(p.has(k)){ const v=f(p.get(k)); if(!isNaN(v)){data.health[k]=v;up=true;} } };
-  num("sommeil",parseSleep);
-  num("fc",v=>Math.round(extractNum(v)));
-  num("poids",extractNum);
-  num("hrv",v=>Math.round(extractNum(v)));
-  if(p.has("actives") || p.has("kcal")){
-    const raw = p.has("actives") ? p.get("actives") : p.get("kcal");
-    const a = extractNum(raw);
-    if(!isNaN(a)){ data.act[iso(new Date())] = Math.round(a); up = true; }
-  }
-  if(up){ snapshotHealth(); if(data.health.sommeil>=8) unlock("sleep"); save(); history.replaceState({},document.title,window.location.pathname); }
+  const num = (k,f) => { if(p.has(k)){ const v=f(p.get(k).replace(",",".")); if(!isNaN(v)){data.health[k]=v;up=true;} } };
+  num("sommeil",parseSleep); num("fc",v=>Math.round(extractNum(v))); num("poids",extractNum); num("hrv",v=>Math.round(extractNum(v))); if(p.has("actives")){const a=parseFloat(p.get("actives").replace(",","."));if(!isNaN(a)){data.act[iso(new Date())]=Math.round(a);up=true;}}
+  if(up){ snapshotHealth(); save(); history.replaceState({},document.title,window.location.pathname); }
 }
 function snapshotHealth(){
   data.hist[iso(new Date())] = Object.assign({}, data.health);
 }
 
+/* ---------- Santé / feu tricolore ---------- */
 function level(){
   const h=data.health, t=data.th; let l=0;
   if(h.sommeil<t.sg || h.fc>t.fg) l=1;
@@ -558,6 +429,7 @@ function saveThresholds(){
   save(); renderVerdict();
 }
 
+/* ---------- Semaine ---------- */
 function dayComplete(i){
   const items = SEANCES[data.modes[i]].items, d = weekDates()[i];
   return items.length>0 && items.every(id=>data.done[d+"|"+id]);
@@ -579,93 +451,51 @@ function renderDays(){
 }
 function setMode(m){ data.modes[data.day]=m; save(); renderAll(); }
 
+/* ---------- Séance ---------- */
 function lastLoad(id){
   const ent=Object.entries(data.loads[id]||{}).sort();
   return ent.length ? ent[ent.length-1][1] : "";
 }
-function imgFail(el,fallback){
-  if(fallback && !el.dataset.tried){ el.dataset.tried="1"; el.src=fallback; return; }
-  const d=document.createElement("div"); d.textContent="🏋️"; el.replaceWith(d);
-}
-function toggleGuide(id){
-  openGuides[id] = !openGuides[id];
+function imgFail(el){ const d=document.createElement("div"); d.textContent="🏋️"; el.replaceWith(d); }
+function restSec(d){const m=String(d).match(/Repos\s+(?:(\d+)m(\d+)|(\d+)\s*min|(\d+)\s*sec)/);if(!m)return 0;return m[1]?+m[1]*60+ +m[2]:m[3]?+m[3]*60:+m[4];}
+function tgl(o,id){ o[id]=!o[id]; renderSeance(); }
+function feel(id,f){
+  const date=weekDates()[data.day], cur=(data.loads[id]||{})[date], base=parseFloat(cur!==undefined?cur:lastLoad(id));
+  if(isNaN(base)){ toast("Note d'abord ta charge du jour (kg)."); return; }
+  const st=STEP[id]||2, nx=Math.round((base+(f==="easy"?st*2:f==="ok"?st:0))*10)/10;
+  data.next[id]=nx; save();
+  toast(f==="hard"?"💪 On garde "+nx+" kg pour consolider.":"🎯 Prochaine fois : "+nx+" kg");
   renderSeance();
 }
-function toggleProg(id){
-  openProg[id] = !openProg[id];
-  renderSeance();
-}
-function applyFeeling(id, feeling){
-  const ex = EXOS[id];
-  const date = weekDates()[data.day];
-  data.loads[id] = data.loads[id] || {};
-  const currentVal = data.loads[id][date] !== undefined ? data.loads[id][date] : lastLoad(id);
-  const base = parseFloat(currentVal);
-  if(isNaN(base)){
-    progFeedback[id] = "Entre d'abord ta charge du jour dans la case kg pour que je calcule la prochaine.";
-    renderSeance();
-    return;
-  }
-  const step = ex.step || 2;
-  let nextLoad = base;
-  if(feeling === "easy"){
-    nextLoad = Math.round((base + step * 2) * 10) / 10;
-    progFeedback[id] = "Trop facile : prochaine charge suggérée à " + nextLoad + " kg (+" + (step * 2) + " kg).";
-  } else if(feeling === "ok"){
-    nextLoad = Math.round((base + step) * 10) / 10;
-    progFeedback[id] = "Nickel : prochaine charge suggérée à " + nextLoad + " kg (+" + step + " kg).";
-  } else {
-    nextLoad = base;
-    progFeedback[id] = "Dur / limite : on garde " + nextLoad + " kg pour consolider tranquillement.";
-  }
-  data.loads[id][date] = nextLoad;
-  const prev = Object.entries(data.loads[id]).filter(e=>e[0]<date).map(e=>e[1]);
-  if(prev.length && nextLoad > Math.max(...prev)) unlock("strong");
-  save();
-  renderGame();
-  renderSeance();
-}
-
 function renderSeance(){
   const s=SEANCES[data.modes[data.day]], date=weekDates()[data.day];
-  document.getElementById("seance-titre").textContent=s.titre;
-  const grid=document.getElementById("exo-grid"); grid.innerHTML="";
+  $("seance-titre").textContent=s.titre;
+  const grid=$("exo-grid"); grid.innerHTML="";
   if(!s.items.length){
     grid.innerHTML=`<div class="panel" style="grid-column:1/-1">Pas d'entraînement programmé ce jour-là : le corps récupère et consolide.</div>`; return;
   }
   s.items.forEach(id=>{
     const ex=EXOS[id], key=date+"|"+id, isDone=!!data.done[key];
-    const todayLoad=(data.loads[id]||{})[date], last=lastLoad(id);
-    const showGuide=!!openGuides[id];
-    const showProg=!!openProg[id];
-    const g=ex.guide||{};
+    const todayLoad=(data.loads[id]||{})[date], last=lastLoad(id), g=GUIDE[id], rs=restSec(ex.dose), nx=data.next[id];
+    const rl=rs>=60?Math.floor(rs/60)+"m"+(rs%60?String(rs%60).padStart(2,"0"):""):rs+"s";
     const card=document.createElement("div");
     card.className="exo"+(isDone?" done":"");
     card.innerHTML=`
-      <div class="exo-img"><img src="${esc(ex.img)}" alt="${esc(ex.title)}" onerror="imgFail(this,'${esc(ex.fallbackImg||"")}')" /></div>
+      <div class="exo-img"><img src="${ex.img}" alt="${esc(ex.title)}" onerror="imgFail(this)" /></div>
       <div class="exo-body"><div>
-        <h3>${esc(ex.title)}</h3><div class="dose">${esc(ex.dose)}</div><div class="tip">${esc(ex.tip)}</div>
+        <h3>${ex.title}</h3><div class="dose">${ex.dose}</div><div class="tip">${ex.tip}</div>
         <div class="exo-tools">
-          <button type="button" class="mini-btn" onclick="toggleGuide('${id}')">${showGuide?"Masquer l'aide":"Comment faire ?"}</button>
-          ${ex.load?`<button type="button" class="mini-btn" onclick="toggleProg('${id}')">${showProg?"Fermer progression":"Calculer la suite"}</button>`:""}
+          <button type="button" class="mini-btn" onclick="tgl(openG,'${id}')">${openG[id]?"Masquer l'aide":"Comment faire ?"}</button>
+          ${ex.load?`<button type="button" class="mini-btn" onclick="tgl(openP,'${id}')">Calculer la suite</button>`:""}
+          ${rs?`<button type="button" class="mini-btn" onclick="setCountdown(${rs})">⏱️ Repos ${rl}</button>`:""}
         </div>
-        ${showGuide?`<div class="guide-box">
-          ${g.how?`<p><b>Mouvement :</b> ${esc(g.how)}</p>`:""}
-          ${g.count?`<p><b>Comment compter :</b> ${esc(g.count)}</p>`:""}
-          ${g.home?`<p><b>À la maison :</b> ${esc(g.home)}</p>`:""}
-        </div>`:""}
-        ${ex.load && showProg?`<div class="prog-box">
-          <div style="font-size:.82rem;color:#d1d5db">Comment c'était sur cette charge ?</div>
-          <div class="prog-btns">
-            <button type="button" class="p-btn p-easy" onclick="applyFeeling('${id}','easy')">Trop facile</button>
-            <button type="button" class="p-btn p-ok" onclick="applyFeeling('${id}','ok')">Nickel</button>
-            <button type="button" class="p-btn p-hard" onclick="applyFeeling('${id}','hard')">Dur / Limite</button>
-          </div>
-          ${progFeedback[id]?`<div class="prog-msg">${esc(progFeedback[id])}</div>`:""}
-        </div>`:""}
+        ${openG[id]&&g?`<div class="guide-box"><p><b>Mouvement :</b> ${g[0]}</p><p><b>Pourquoi :</b> ${g[1]}</p><p><b>À la maison :</b> ${g[2]}</p></div>`:""}
+        ${ex.load&&openP[id]?`<div class="prog-box">Comment c'était sur ta charge du jour ?
+          <div class="prog-btns"><button type="button" class="p-btn p-easy" onclick="feel('${id}','easy')">Facile</button><button type="button" class="p-btn p-ok" onclick="feel('${id}','ok')">Nickel</button><button type="button" class="p-btn p-hard" onclick="feel('${id}','hard')">Dur</button></div></div>`:""}
       </div>
         ${ex.load?`<label class="load">Charge (kg)
           <input type="number" inputmode="decimal" step="0.5" min="0" value="${todayLoad??""}" placeholder="${last||"—"}" oninput="setLoad('${id}',this.value)" onchange="setLoad('${id}',this.value)" /></label>`:""}
+        ${ex.load&&nx?`<div class="sub">🎯 Prochaine fois : <b>${nx} kg</b></div>`:""}
         <button class="check-btn" onclick="toggleDone('${key}')">${isDone?"Fait ✓":"Marquer fait"}</button>
       </div>`;
     grid.appendChild(card);
@@ -682,19 +512,43 @@ function setLoad(id,v){
 }
 function toggleDone(key){ data.done[key]=!data.done[key]; save(); renderDays(); renderSeance(); }
 
+/* ---------- Chrono avec sons (fichier audio généré, joué comme de la musique) ---------- */
 let T={mode:"stop",up:true,t0:0,elapsed:0,phases:[],i:0,endAt:0,remain:0,running:false,h:null};
-let actx=null, wake=null;
-function beep(n=1,f=880){
-  try{
-    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    for(let k=0;k<n;k++){
-      const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+k*0.28;
-      o.frequency.value=f; g.gain.setValueAtTime(0.25,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
-      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+0.22);
-    }
-  }catch(e){}
-  try{ navigator.vibrate && navigator.vibrate(n>1?[200,100,200,100,200]:300); }catch(e){}
-  const c=document.getElementById("clock"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+let wake=null;
+const snd=new Audio(); snd.setAttribute("playsinline",""); let sndUrl=null;
+function synthWav(ph,end=true){
+  const SR=8000, tot=Math.ceil(ph.reduce((a,p)=>a+p.sec,0))+(end?3:1), N=tot*SR, b=new Uint8Array(44+N), dv=new DataView(b.buffer);
+  b.fill(128,44);
+  const w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i);};
+  w(0,"RIFF");dv.setUint32(4,36+N,true);w(8,"WAVEfmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+  dv.setUint32(24,SR,true);dv.setUint32(28,SR,true);dv.setUint16(32,1,true);dv.setUint16(34,8,true);w(36,"data");dv.setUint32(40,N,true);
+  const tone=(t,f,d,v)=>{const st=Math.round(t*SR),n=Math.round(d*SR);for(let i=0;i<n&&st+i<N;i++){const e=Math.min(1,i/60,(n-i)/60);b[44+st+i]=128+Math.round(Math.sin(6.2832*f*i/SR)*120*v*e);}};
+  const pat=(t,f,n)=>{for(let k=0;k<n;k++)tone(t+k*.4,f,.28,1);};
+  let t=0; ph.forEach(p=>{ pat(t,p.f||880,p.n||1); if(p.sec>=8)[3,2,1].forEach(k=>tone(t+p.sec-k,1400,.07,.6)); t+=p.sec; });
+  if(end) pat(t,660,3);
+  return new Blob([b],{type:"audio/wav"});
+}
+function stopSnd(){ try{snd.pause();}catch(e){} if(sndUrl){URL.revokeObjectURL(sndUrl);sndUrl=null;} }
+function playBlob(blob){
+  stopSnd(); if(!data.snd.on) return;
+  sndUrl=URL.createObjectURL(blob); snd.src=sndUrl; snd.currentTime=0;
+  const pr=snd.play(); if(pr&&pr.catch) pr.catch(()=>toast("🔇 Son bloqué : touche l'écran puis relance le chrono."));
+}
+function chime(){ if(!T.running) playBlob(synthWav([{sec:1,f:988,n:3}],false)); }
+function speak(t){ if(!data.snd.on||!data.snd.voice||!window.speechSynthesis) return; try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){} }
+function cue(label,n){
+  const c=$("clock"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+  try{ navigator.vibrate&&navigator.vibrate(n>1?[200,100,200,100,200]:300); }catch(e){}
+  speak(label);
+}
+function updateSndUI(){ $("sndBtn").textContent=data.snd.on?"🔊 Son : ON":"🔇 Son : OFF"; $("voiceBtn").textContent=data.snd.voice?"🗣️ Voix : ON":"🤐 Voix : OFF"; }
+function toggleSnd(){ data.snd.on=!data.snd.on; if(!data.snd.on) stopSnd(); save(); updateSndUI(); }
+function toggleVoice(){ data.snd.voice=!data.snd.voice; save(); updateSndUI(); }
+function testSound(){
+  if(T.running) return toast("Un chrono tourne déjà.");
+  data.snd.on=true; updateSndUI();
+  playBlob(synthWav([{sec:4,f:520,n:2},{sec:4,f:1100,n:3}]));
+  toast("🔊 Tu dois entendre : 2 bips graves, 3 aigus, puis 3 bips.");
 }
 async function lock(on){
   try{
@@ -702,23 +556,24 @@ async function lock(on){
     else if(wake){ await wake.release(); wake=null; }
   }catch(e){}
 }
-function drawClock(secs,label){
-  const s=Math.max(0,Math.ceil(secs));
-  document.getElementById("time").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-  document.getElementById("phase").textContent=label||"";
-  document.getElementById("ssBtn").textContent=T.running?"Pause":"Start";
+function drawClock(secs,label,ph){
+  const s=Math.max(0,Math.ceil(secs)), t=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  $("time").textContent=t; $("phase").textContent=label||""; $("ssBtn").textContent=T.running?"Pause":"Start";
+  $("clock").dataset.ph=ph||"";
+  const m=$("mini"); m.style.display=T.running?"block":"none"; m.textContent="⏱️ "+t;
 }
 function tick(){
   const now=Date.now();
   if(T.up){ T.elapsed=(now-T.t0)/1000; drawClock(Math.floor(T.elapsed),"Chronomètre"); return; }
-  let rem=(T.endAt-now)/1000;
-  if(rem<=0){
+  let rem=(T.endAt-now)/1000, moved=false;
+  while(rem<=0){
     T.i++;
-    if(T.i>=T.phases.length){ stopTimer(); drawClock(0,"Terminé 🎉"); beep(3,660); return; }
-    T.endAt=now+T.phases[T.i].sec*1000; rem=T.phases[T.i].sec; beep(1,T.phases[T.i].f||880);
+    if(T.i>=T.phases.length){ stopTimer(); drawClock(0,"Terminé 🎉"); cue("Terminé",3); confetti(); return; }
+    T.endAt+=T.phases[T.i].sec*1000; rem=(T.endAt-now)/1000; moved=true;
   }
   const p=T.phases[T.i];
-  drawClock(rem,p.label+(T.phases.length>1?` (${T.i+1}/${T.phases.length})`:""));
+  if(moved && rem>p.sec-3) cue(p.say||p.label,p.n||1);
+  drawClock(rem,p.label+(T.phases.length>1?` (${T.i+1}/${T.phases.length})`:""),p.k);
 }
 function stopTimer(){ clearInterval(T.h); T.h=null; T.running=false; lock(false); }
 function startTimer(){
@@ -730,24 +585,28 @@ function startTimer(){
 function startStop(){
   if(T.running){
     if(!T.up) T.remain=Math.max(0,(T.endAt-Date.now())/1000);
-    stopTimer(); drawClock(T.up?T.elapsed:T.remain,document.getElementById("phase").textContent);
-  } else {
-    if(T.mode==="stop") setStopwatch(); else startTimer();
-  }
+    stopTimer(); try{snd.pause();}catch(e){}
+    drawClock(T.up?T.elapsed:T.remain,$("phase").textContent,$("clock").dataset.ph);
+  } else if(T.mode==="stop") setStopwatch();
+  else { startTimer(); if(!T.up&&sndUrl&&data.snd.on){ const pr=snd.play(); if(pr&&pr.catch) pr.catch(()=>{}); } }
 }
 function loadPhases(ph,mode){
-  stopTimer(); T.up=false; T.mode=mode; T.phases=ph; T.i=0; T.remain=ph[0].sec;
-  drawClock(ph[0].sec,ph[0].label); startTimer(); beep(1,880);
+  stopTimer(); stopSnd(); T.up=false; T.mode=mode; T.phases=ph; T.i=0; T.remain=ph[0].sec;
+  playBlob(synthWav(ph)); drawClock(ph[0].sec,ph[0].label,ph[0].k); startTimer();
 }
-function setCountdown(n){ loadPhases([{label:"Compte à rebours",sec:n}],"count"); }
+function setCountdown(n){ loadPhases([{label:"⏱️ Repos",sec:n,f:880,n:1,k:"rest",say:"Repos terminé"}],"count"); }
 function startIntervals(){
-  const ph=[]; for(let k=0;k<6;k++){ ph.push({label:"🐢 Lent 6 km/h",sec:120,f:660}); ph.push({label:"🐇 Rapide 12 km/h",sec:60,f:1100}); }
+  const ph=[]; for(let k=0;k<6;k++){
+    ph.push({label:"🐢 Lent 6 km/h",sec:120,f:520,n:2,k:"slow",say:"Lent"});
+    ph.push({label:"🐇 Rapide 12 km/h",sec:60,f:1100,n:3,k:"fast",say:"Rapide"});
+  }
   loadPhases(ph,"interval");
 }
-function setStopwatch(){ stopTimer(); T.up=true; T.mode="watch"; T.elapsed=0; startTimer(); }
-function resetClock(){ stopTimer(); T={mode:"stop",up:true,t0:0,elapsed:0,phases:[],i:0,endAt:0,remain:0,running:false,h:null}; drawClock(0,""); }
+function setStopwatch(){ stopTimer(); stopSnd(); T.up=true; T.mode="watch"; T.elapsed=0; startTimer(); }
+function resetClock(){ stopTimer(); stopSnd(); T={mode:"stop",up:true,t0:0,elapsed:0,phases:[],i:0,endAt:0,remain:0,running:false,h:null}; drawClock(0,""); }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && T.running){ lock(true); tick(); } });
 
+/* ---------- Vidéos ---------- */
 function renderVideos(){
   const sel=document.getElementById("vCat");
   if(!sel.options.length) CATS.forEach(c=>sel.add(new Option(c,c)));
@@ -770,6 +629,7 @@ function addVideo(){
 }
 function delVideo(i){ data.videos.splice(i,1); save(); renderVideos(); }
 
+/* ---------- Suivi ---------- */
 function renderSuivi(){
   const dates=Object.keys(data.hist).sort();
   const pts=dates.map(d=>({d,w:parseFloat(data.hist[d].poids)})).filter(p=>!isNaN(p.w)).slice(-30);
@@ -781,14 +641,14 @@ function renderSuivi(){
   } else wc.textContent="Pas assez de mesures pour une courbe. Il en faut au moins deux, sur deux jours différents.";
 
   const rows=Object.keys(data.loads).map(id=>{
-    const e=Object.entries(data.loads[id]||{}).sort(); if(!e.length) return "";
+    const e=Object.entries(data.loads[id]).sort(); if(!e.length) return "";
     const first=e[0][1], last=e[e.length-1][1], diff=last-first;
     return `<tr><td>${EXOS[id]?esc(EXOS[id].title):esc(id)}</td><td>${first} kg</td><td>${last} kg</td><td>${diff>0?"+":""}${diff} kg</td></tr>`;
   }).join("");
   document.getElementById("loadTable").innerHTML=rows?`<table><tr><th>Exercice</th><th>Début</th><th>Dernière</th><th>Écart</th></tr>${rows}</table>`:"Aucune charge saisie. Renseigne-la sur la fiche d'un exercice.";
 
-  const hr=dates.slice(-14).reverse().map(d=>{const h=data.hist[d];const a=data.act[d]||0;const fOk=(data.fast&&data.fast.doneDays&&data.fast.doneDays[d])?"✓":"—";return `<tr><td>${d}</td><td>${h.sommeil} h</td><td>${h.fc} bpm</td><td>${h.poids} kg</td><td>${a} kcal</td><td>${fOk}</td></tr>`;}).join("");
-  document.getElementById("histTable").innerHTML=hr?`<table><tr><th>Jour</th><th>Sommeil</th><th>Cœur</th><th>Poids</th><th>Actif</th><th>Jeûne 16 h</th></tr>${hr}</table>`:"Aucun historique pour l'instant.";
+  const hr=dates.slice(-14).reverse().map(d=>{const h=data.hist[d];return `<tr><td>${d}</td><td>${h.sommeil} h</td><td>${h.fc} bpm</td><td>${h.poids} kg</td></tr>`;}).join("");
+  document.getElementById("histTable").innerHTML=hr?`<table><tr><th>Jour</th><th>Sommeil</th><th>Cœur</th><th>Poids</th></tr>${hr}</table>`:"Aucun historique pour l'instant.";
 }
 function download(name,type,content){
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([content],{type}));
@@ -797,7 +657,7 @@ function download(name,type,content){
 function exportJSON(){ download("hormese-coach-"+iso(new Date())+".json","application/json",JSON.stringify(data,null,2)); }
 function exportCSV(){
   const L=["type;date;cle;valeur"];
-  Object.keys(data.hist).sort().forEach(d=>{const h=data.hist[d];["sommeil","fc","poids","hrv","ressenti"].forEach(k=>{ if(h[k]!=="" && h[k]!==undefined) L.push(`sante;${d};${k};${h[k]}`);});if(data.act[d]!==undefined)L.push(`sante;${d};actives;${data.act[d]}`);if(data.fast&&data.fast.doneDays&&data.fast.doneDays[d])L.push(`jeune;${d};16h;valide`);});
+  Object.keys(data.hist).sort().forEach(d=>{const h=data.hist[d];["sommeil","fc","poids","hrv","ressenti"].forEach(k=>{ if(h[k]!=="" && h[k]!==undefined) L.push(`sante;${d};${k};${h[k]}`);});});
   Object.keys(data.loads).forEach(id=>Object.entries(data.loads[id]).sort().forEach(([d,v])=>L.push(`charge;${d};${id};${v}`)));
   Object.keys(data.done).filter(k=>data.done[k]).sort().forEach(k=>{const [d,id]=k.split("|");L.push(`seance;${d};${id};fait`);});
   download("hormese-coach-"+iso(new Date())+".csv","text/csv",L.join("\n"));
@@ -815,6 +675,7 @@ function importJSON(e){
   r.readAsText(f); e.target.value="";
 }
 
+/* ---------- Jeu : XP, niveaux, série, succès, défi ---------- */
 const LVL=["Cobaye curieux","Apprenti du stress","Adepte de la dose","Athlète zen","Maître hormète","Légende du juste effort"];
 const MASC=["🌱","🌿","🪴","🌳","🌲","🏆"];
 const BADGES={
@@ -879,7 +740,7 @@ function renderGame(){
   document.getElementById("chal").innerHTML=`<div><div class="sub">🎲 Défi du jour</div><div>${CHALLENGES[doy%CHALLENGES.length]}</div></div><button class="c-btn ${ok?"":"main"}" ${ok?"disabled":""} onclick="doChallenge()">${ok?"Relevé ✓":"Relevé ! +15 XP"}</button>`;
   document.getElementById("badges").innerHTML=Object.keys(BADGES).map(id=>{const b=BADGES[id],got=G().badges[id];return `<div class="badge ${got?"on":""}"><span>${got?b[0]:"🔒"}</span><b>${b[1]}</b><small>${got?"Obtenu le "+got:b[2]}</small></div>`;}).join("");
 }
-const _td=toggleDone; toggleDone=function(k){ const was=!!data.done[k]; _td(k); if(!was&&data.done[k]) onDone(k); renderGame(); };
+const _td=toggleDone; toggleDone=function(k){ const was=!!data.done[k]; _td(k); if(!was&&data.done[k]){ toast(PRAISE[Math.floor(Math.random()*PRAISE.length)]); onDone(k); } renderGame(); };
 const _sl=setLoad; setLoad=function(id,v){
   _sl(id,v);
   const date=weekDates()[data.day], x=(data.loads[id]||{})[date];
@@ -892,64 +753,16 @@ const _sl=setLoad; setLoad=function(id,v){
 };
 const _si=startIntervals; startIntervals=function(){ _si(); unlock("tapis"); };
 const _uh=updateHealth; updateHealth=function(){ _uh(); if(data.health.sommeil>=8) unlock("sleep"); renderGame(); };
+const _ra=renderAll; renderAll=function(){ _ra(); renderGame(); };
 
+/* ---------- Profil, calories, jeûne, rotation mensuelle ---------- */
 const $=id=>document.getElementById(id);
 Object.assign(EXOS,{
-  rdl:{
-    img:"rdl.png",title:"Soulevé de terre roumain",
-    dose:"3 séries × 6 reps • Repos 2 min",
-    tip:"Dos plat, hanches en arrière, barre près des jambes, 2–3 reps en réserve.",
-    load:true,step:2.5,
-    guide:{
-      how:"Debout, jambes à peine déverrouillées, pousse les fesses vers l'arrière en gardant le dos bien droit et la charge près des cuisses jusqu'à sentir l'étirement à l'arrière des jambes, puis remonte.",
-      count:"1 descente contrôlée + 1 remontée = 1 répétition. 6 répétitions = 1 série, 2 minutes de repos, 3 séries au total.",
-      home:"Sans barre lourde : fais-le au poids du corps ou avec une charge légère tenue devant toi, en privilégiant la souplesse et le contrôle plutôt que le poids."
-    }
-  },
-  lpress:{
-    img:"lpress.png",title:"Développé landmine",
-    dose:"3 séries × 8 reps • Repos 1m30",
-    tip:"Gainé, pousse en diagonale, descente contrôlée.",
-    load:true,step:2,
-    guide:{
-      how:"Debout ou en fente stable, abdos gainés, pousse la charge vers le haut et l'avant en diagonale, puis redescends calmement.",
-      count:"1 poussée + 1 retour contrôlé = 1 répétition. 8 répétitions par série, 1 min 30 de repos, 3 séries.",
-      home:"À la maison, tu peux faire un développé léger vers l'avant/haut avec une charge légère adaptée à ton confort d'épaule."
-    }
-  },
-  row1:{
-    img:"row1.png",title:"Rowing landmine à un bras",
-    dose:"3 séries × 10 reps • Repos 1 min",
-    tip:"Dos neutre, tire le coude vers la hanche sans tourner le buste.",
-    load:true,step:2,
-    guide:{
-      how:"Buste incliné, dos droit, un bras après l'autre : tire le coude vers l'arrière et la hanche sans vriller le buste, puis repose doucement.",
-      count:"10 répétitions du bras droit, puis 10 répétitions du bras gauche = 1 série complète. Prends 1 minute de repos et fais 3 séries (chaque bras travaille donc 3 × 10 = 30 fois au total).",
-      home:"À la maison, fais-le avec une bouteille d'eau ou une petite charge par main, en gardant le dos bien stable."
-    }
-  },
-  lunges:{
-    img:"lunges.png",title:"Fentes marchées",
-    dose:"3 séries × 10 pas • Repos 1 min",
-    tip:"Pas longs, genou avant stable, buste droit.",
-    load:true,step:2,
-    guide:{
-      how:"Fais un grand pas en avant, descends le bassin sans écraser le genou au sol, puis ramène l'autre jambe pour avancer.",
-      count:"10 pas au total (5 pas de chaque jambe) = 1 série. Prends 1 minute de repos et fais 3 séries.",
-      home:"En intérieur ou dans un couloir, si tu manques de place, fais des fentes sur place en alternant jambe droite et jambe gauche."
-    }
-  },
-  carry:{
-    img:"carry.png",title:"Marche du fermier",
-    dose:"3 × 30 m • Repos 1 min",
-    tip:"Charge lourde en main, épaules basses, gainage serré. Idéal pour la poigne et le boulot.",
-    load:true,step:2.5,
-    guide:{
-      how:"Tiens une charge dans chaque main (comme deux sacs de courses), épaules basses, abdos serrés, et marche droit sur un sol bien stable sans te pencher sur le côté.",
-      count:"Un trajet de 30 mètres (ou la distance que tu as dans ton espace) = 1 série. Pose les charges proprement, repose-toi 1 minute, et fais 3 séries.",
-      home:"À la maison, utilise deux bouteilles d'eau, deux bidons ou deux sacs équilibrés, et fais ça sur le sol plat (évite le tapis de course avec des charges)."
-    }
-  }
+  rdl:{img:"rdl.png",title:"Soulevé de terre roumain",dose:"3 séries × 6 reps • Repos 2 min",tip:"Dos plat, hanches en arrière, barre près des jambes, 2–3 reps en réserve.",load:true},
+  lpress:{img:"lpress.png",title:"Développé landmine",dose:"3 séries × 8 reps • Repos 1m30",tip:"Gainé, pousse en diagonale, descente contrôlée.",load:true},
+  row1:{img:"row1.png",title:"Rowing landmine à un bras",dose:"3 séries × 10 reps • Repos 1 min",tip:"Dos neutre, tire le coude vers la hanche sans tourner le buste.",load:true},
+  lunges:{img:"lunges.png",title:"Fentes marchées",dose:"3 séries × 10 pas • Repos 1 min",tip:"Pas longs, genou avant stable, buste droit.",load:true},
+  carry:{img:"carry.png",title:"Marche du fermier",dose:"3 × 30 m • Repos 1 min",tip:"Charge lourde en main, épaules basses, gainage serré. Idéal pour la poigne et le boulot.",load:true}
 });
 const BLOCS=[
   {n:"Fondations",A:["treadmill_A","squat","bench","landmine","plank"],B:["treadmill_B","kettlebell","pushups","curl","plank"]},
@@ -962,33 +775,125 @@ function renderBloc(){
   const i=blocInfo();
   $("blocInfo").innerHTML=`<b>Bloc du mois : ${BLOCS[i.b].n} (${i.b+1}/3)</b> • semaine ${i.w}/4<br>`+(i.deload?"🔻 <b>Semaine de décharge :</b> mêmes exercices, 2 séries au lieu de 3 ou 4, charges −10 %, loin de la limite.":"Squat et développé couché restent fixes pour suivre ta force ; les accessoires changent chaque mois.");
 }
+BADGES.fast=["🌙","Nuit de moine","Réussis un jeûne nocturne"];
 
 const tk=()=>iso(new Date());
+const meals=()=>data.meals[tk()]||[];
+const kg=()=>parseFloat(data.health.poids)||87;
+const bmr=()=>10*kg()+6.25*data.prof.taille-5*data.prof.age+5;
+function calStats(){
+  const m=meals(), eaten=m.reduce((a,x)=>a+x.k,0), prot=m.reduce((a,x)=>a+(x.p||0),0), act=data.act[tk()]||0, out=Math.round(bmr()+act);
+  return {eaten,prot,act,out,bilan:eaten-out,pT:Math.round(1.8*kg()),has:m.length>0};
+}
+function calVerdict(c){
+  if(!c.has) return ["#9ca3af","Ajoute tes repas pour voir ton bilan."];
+  const b=c.bilan;
+  if(b<-200) return ["#f59e0b","Déficit marqué : pour prendre du muscle, mange un peu plus, protéines en priorité."];
+  if(b<0) return ["#38bdf8","Presque à l'équilibre : bien si tu veux rester sec, léger manque pour le muscle."];
+  if(b<=300) return ["#22c55e","Zone muscle ✅ : léger surplus, idéal pour gagner en force."];
+  return ["#f59e0b","Au-dessus de +300 kcal : l'excédent part surtout en gras."];
+}
+function renderCal(){
+  const c=calStats(), v=calVerdict(c), sg=c.bilan>0?"+":"", pp=Math.min(100,Math.round(c.prot/c.pT*100));
+  $("calSum").innerHTML=`<div class="line">Mangé : <b>${c.eaten} kcal</b> • Dépensé : <b>${c.out} kcal</b> (base ${Math.round(bmr())} + activité ${c.act})</div>
+    <div class="big">${sg}${c.bilan} kcal</div>
+    <div class="verdict" style="border-left-color:${v[0]}">${v[1]}${c.act?"":" Saisis les calories actives de ta montre : ton travail physique compte."}</div>
+    <div class="line">Protéines : ${c.prot} / ${c.pT} g</div><div class="bar"><i style="width:${pp}%"></i></div>`;
+  $("actives").value=c.act||""; $("pAge").value=data.prof.age; $("pTaille").value=data.prof.taille;
+  $("favs").innerHTML=data.favs.length?data.favs.map((f,i)=>`<button class="c-btn" onclick="quickAdd(${i})">${esc(f.n)} • ${f.k} kcal</button><button class="c-btn" aria-label="Retirer le favori" onclick="delFav(${i})">✕</button>`).join(""):'<span class="sub">Aucun favori. Coche « Ajouter + favori ».</span>';
+  $("mealList").innerHTML=meals().length?meals().map((m,i)=>`<div class="vid"><div>${esc(m.n)}<small>${m.k} kcal • ${m.p||0} g de protéines</small></div><div><button onclick="starMeal(${i})" aria-label="Ajouter aux favoris">☆</button> <button onclick="delMeal(${i})" aria-label="Supprimer">✕</button></div></div>`).join(""):'<span class="sub">Rien pour l\'instant.</span>';
+}
+function pushMeal(m){ (data.meals[tk()]=data.meals[tk()]||[]).push(m); award("meal|"+tk(),5); save(); renderAll(); }
+function addMeal(fav){
+  const n=$("mN").value.trim()||"Repas", k=parseFloat($("mK").value), p=parseFloat($("mP").value)||0;
+  if(isNaN(k)||k<0){ toast("Indique les calories (kcal)."); return; }
+  const m={n,k:Math.round(k),p:Math.round(p)};
+  if(fav&&!data.favs.some(f=>f.n===n&&f.k===m.k)) data.favs.push(m);
+  ["mN","mK","mP"].forEach(id=>$(id).value=""); pushMeal(m);
+}
+function quickAdd(i){ pushMeal(Object.assign({},data.favs[i])); }
+function starMeal(i){ const m=meals()[i]; if(m&&!data.favs.some(f=>f.n===m.n&&f.k===m.k)){data.favs.push({n:m.n,k:m.k,p:m.p});save();renderCal();toast("⭐ Ajouté aux favoris");} }
+function delMeal(i){ meals().splice(i,1); save(); renderAll(); }
+function delFav(i){ data.favs.splice(i,1); save(); renderCal(); }
+function setActives(){ const a=parseFloat($("actives").value); data.act[tk()]=isNaN(a)?0:Math.round(a); save(); renderAll(); }
+function saveProf(){ const a=parseInt($("pAge").value,10), t=parseInt($("pTaille").value,10); if(a>0)data.prof.age=a; if(t>0)data.prof.taille=t; save(); renderAll(); }
+
+const hm=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0");};
+function fastStart(){ data.fast.start=Date.now(); data.fast.alarmed=false; save(); renderAll(); }
+function fastEnd(){
+  const f=data.fast; if(!f.start) return;
+  const h=(Date.now()-f.start)/36e5;
+  f.hist.push({s:f.start,e:Date.now()}); f.hist=f.hist.slice(-30); f.start=null;
+  if(h>=f.goal && award("fast|"+tk(),20)){ unlock("fast"); toast("🌙 Jeûne de "+h.toFixed(1)+" h réussi ! +20 XP"); confetti(); }
+  save(); renderAll();
+}
+function setGoal(v){ data.fast.goal=parseInt(v,10)||14; save(); renderAll(); }
+function renderFast(){
+  const f=data.fast, goalMs=f.goal*36e5;
+  const sel=`<label class="sub">Objectif <select style="width:auto" onchange="setGoal(this.value)">${[12,14,16,18].map(x=>`<option ${x===f.goal?"selected":""} value="${x}">${x} h</option>`).join("")}</select></label>`;
+  if(f.start){
+    const el=Date.now()-f.start, end=new Date(f.start+goalMs), pct=Math.min(100,Math.round(el/goalMs*100));
+    const hh=String(end.getHours()).padStart(2,"0")+":"+String(end.getMinutes()).padStart(2,"0");
+    $("tdFast").innerHTML=`<div class="panel-title">🌙 Jeûne nocturne</div><div class="big">${hm(el)}</div>
+      <div class="line">${el<goalMs?`⛔ Plus rien à manger jusqu'à ${hh}. Encore ${hm(goalMs-el)}.`:"✅ Objectif atteint : tu peux rouvrir la cuisine."}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="sub">L'alarme sonne si l'appli est ouverte. Sinon, lance aussi un minuteur dans l'app Horloge.</div>
+      <div class="c-btns"><button class="c-btn main" onclick="fastEnd()">☀️ Cuisine rouverte</button></div>${sel}`;
+  } else {
+    const l=f.hist[f.hist.length-1];
+    $("tdFast").innerHTML=`<div class="panel-title">🌙 Jeûne nocturne</div>
+      <div class="line">${l?`Dernier jeûne : <b>${hm(l.e-l.s)}</b>.`:"Après ton dernier repas du soir, lance le compteur."}</div>
+      <div class="c-btns"><button class="c-btn main" onclick="fastStart()">🌙 Cuisine fermée</button></div>${sel}`;
+  }
+}
+function fastGoalCheck(){
+  const f=data.fast; if(!f.start||f.alarmed) return;
+  if(Date.now()-f.start>=f.goal*36e5){ f.alarmed=true; save(); chime(); toast("✅ "+f.goal+" h atteintes : cuisine rouverte !"); confetti(); speak("Jeûne terminé"); renderFast(); }
+}
+setInterval(()=>{ const f=data.fast; if(!f.start) return; fastGoalCheck(); const m=Math.floor((Date.now()-f.start)/6e4); if(m!==fastGoalCheck.m){ fastGoalCheck.m=m; renderFast(); } },1000);
+
 function renderToday(){
   const h=new Date().getHours(), g=h<11?"Bonjour":h<18?"Bon après-midi":"Bonsoir", l=level(), st=streak();
-  const N={A:"Jour A",B:"Jour B léger",OFF:"Repos"}, plan=data.modes[todayIdx()], reco=recoMode(), i=blocInfo(), act=data.act[tk()]||0;
-  const fDone=(data.fast&&data.fast.doneDays&&data.fast.doneDays[tk()])?"✓":"à valider";
+  const N={A:"Jour A",B:"Jour B léger",OFF:"Repos"}, plan=data.modes[todayIdx()], reco=recoMode(), i=blocInfo();
   $("tdCoach").innerHTML=`<div class="panel-title">${g} 👋</div>
     <div class="line">${SAY[l][new Date().getDate()%3]}</div>
     <div class="line">🗓️ Prévu : <b>${N[plan]}</b>${plan!==reco?` • recommandé : <b>${N[reco]}</b>`:" • ça colle avec ta forme"}</div>
     <div class="line">🔥 ${st>0?st+" jour"+(st>1?"s":"")+" d'affilée : ne casse pas la chaîne !":"Une séance aujourd'hui lance ta série."}</div>
-    <div class="line">⚖️ ${data.health.poids} kg • 😴 ${data.health.sommeil} h • ❤️ ${data.health.fc} bpm • ⚡ ${act} kcal • ⏳ Jeûne 16 h : <b>${fDone}</b></div>
-    ${i.deload?'<div class="line">🔻 Semaine de décharge : vas-y plus doux.</div>':""}`;
+    <div class="line">⚖️ ${data.health.poids} kg • 😴 ${data.health.sommeil} h • ❤️ ${data.health.fc} bpm</div>
+    ${i.deload?'<div class="line">🔻 Semaine de décharge : vas-y plus doux.</div>':""}
+    <div class="sub" style="margin-top:8px">En cas de douleurs musculaires inhabituelles ou d'urines très foncées, arrête et préviens ton médecin (traitement par statine).</div>`;
+  const c=calStats(), v=calVerdict(c);
+  $("tdCal").innerHTML=`<div class="panel-title">🍽️ Bilan du jour</div><div class="big">${c.bilan>0?"+":""}${c.bilan} kcal</div><div class="line">${v[1]}</div><div class="line">Protéines : ${c.prot} / ${c.pT} g</div>
+    <div class="c-btns"><button class="c-btn" onclick="document.querySelector('[data-v=repas]').click()">Ajouter un repas</button></div>`;
 }
-
 applyRotation();
+const _ra2=renderAll; renderAll=function(){ _ra2(); renderBloc(); renderFast(); renderCal(); renderToday(); };
 
-function renderAll(){
-  renderDays();
-  renderVerdict();
-  renderSeance();
-  renderVideos();
-  renderGame();
-  renderBloc();
-  renderToday();
-  renderFast();
-}
+/* ---------- Explications, progression, encouragements ---------- */
+function extractNum(v){const m=String(v).replace(",",".").match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN;}
+const PRAISE=["💥 Bien joué !","🔥 Encore une de faite !","💪 Tu deviens costaud !","🚀 Ça, c'est de l'hormèse !","👏 Propre et maîtrisé !","⭐ Un pas de plus !"];
+const STEP={squat:2.5,rdl:2.5,carry:2.5,curl:1.5};
+const openG={}, openP={};
+const GUIDE={
+  treadmill_A:["Alterne 2 min de marche rapide (6 km/h) et 1 min plus vif (12 km/h), 6 fois. Utilise le bouton « Tapis » du chrono : il te guide avec des sons.","Un effort court et intense suivi de récupération : c'est de l'hormèse pour le souffle et le cœur, sans t'épuiser.","Dehors, alterne 2 min de marche et 1 min de course légère."],
+  treadmill_B:["20 min de marche à 6–7 km/h avec 2 à 4 % de pente, buste droit, sans t'appuyer sur les rampes.","Du cardio en douceur et un travail des fessiers : idéal quand les jambes sont lourdes.","Marche d'un bon pas, ou monte une côte ou des escaliers."],
+  squat:["Pieds largeur d'épaules, barre sur les trapèzes. Assieds-toi vers l'arrière, genoux dans l'axe des pieds, puis remonte en poussant le sol. Dos gainé.","Le grand mouvement de force : jambes, fessiers et dos. C'est ce qui sert pour soulever sur un chantier.","Squat au poids du corps devant une chaise, ou avec un sac chargé."],
+  bench:["Allongé, omoplates serrées, pieds au sol. Descends la barre au milieu de la poitrine et pousse sans décoller les fesses.","Pectoraux, épaules et triceps : la force de poussée (porte, plaque, charge).","Pompes (mains surélevées si besoin) ou développé au sol avec des haltères."],
+  landmine:["Penché, dos plat, tire la barre vers le bas du sternum en serrant les omoplates, puis redescends lentement.","Muscle le dos et protège les épaules : l'antidote aux journées penché en avant.","Rowing buste penché avec deux bouteilles ou un sac."],
+  pulldown:["Tire la barre vers le haut de la poitrine en abaissant les épaules, sans te balancer en arrière.","Le grand dorsal est la base de la force de traction : tirer, grimper, hisser une charge.","Élastique accroché en hauteur, ou rowing avec un sac."],
+  kettlebell:["Hanches en arrière, puis pousse-les vivement vers l'avant : la kettlebell monte par l'élan, les bras ne font que guider. Dos neutre.","Explosivité des fessiers et du bas du dos, cardio inclus. Très utile pour soulever et porter.","Même geste de hanches avec un sac à dos tenu à deux mains."],
+  pushups:["Corps aligné de la tête aux talons, descends la poitrine près des poignées, repousse. Garde 2–3 reps en réserve.","Poussée et gainage dans un seul mouvement, sans matériel.","Mains surélevées sur une table ou un canapé pour faciliter."],
+  curl:["Coudes collés au corps, monte la barre sans balancer le dos, redescends en 2–3 secondes.","Biceps et avant-bras : tirer, porter et tenir des outils sans te fatiguer.","Deux bouteilles d'eau ou un sac tenu par la poignée."],
+  plank:["Avant-bras au sol, corps aligné, fessiers et abdos serrés, respiration calme. Ne creuse pas le dos.","Un tronc solide protège ton dos et transmet la force des jambes aux bras.","Genoux au sol si c'est trop dur."],
+  rdl:["Jambes presque tendues, pousse les fesses en arrière, barre collée aux cuisses, dos plat, puis remonte avec les fessiers.","Chaîne arrière (arrière des cuisses, fessiers, dos) : le bon geste pour ramasser une charge sans se blesser.","Charge légère ou sac à dos devant toi, en soignant la technique."],
+  lpress:["Debout et gainé, pousse l'extrémité de la barre en diagonale vers le haut, puis redescends sous contrôle.","Épaules et triceps avec un trajet naturel, plus doux pour les articulations.","Petite charge en diagonale, ou pompes."],
+  row1:["Buste incliné, dos plat, tire le coude vers la hanche sans vriller, repose doucement. Un bras puis l'autre.","Travaille le dos et le gainage, en équilibrant le côté gauche et le côté droit.","Bouteille d'eau ou sac dans une main."],
+  lunges:["Fais un grand pas, descends bien droit, genou avant au-dessus du pied, pousse sur le talon pour avancer.","Jambes, équilibre et stabilité des hanches : marches, échelles, terrains irréguliers.","Fentes sur place dans un couloir."],
+  carry:["Une charge dans chaque main, épaules basses, abdos serrés, marche droit sur 30 m.","Poigne, trapèzes et gainage : exactement le geste de porter sur un chantier.","Deux seaux ou bidons équilibrés."]
+};
+const _ra3=renderAll; renderAll=function(){ _ra3(); updateSndUI(); };
 
+/* ---------- Onglets & démarrage ---------- */
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
@@ -997,12 +902,11 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
 function netState(){ document.getElementById("offline").style.display=navigator.onLine?"none":"block"; }
 window.addEventListener("online",netState); window.addEventListener("offline",netState);
 
+function renderAll(){ renderDays(); renderVerdict(); renderSeance(); renderVideos(); }
 readUrlParams();
 if(!data.hist[iso(new Date())]) snapshotHealth();
 if(!storeOK) document.getElementById("storeWarn").style.display="block";
-netState();
-renderAll();
-drawClock(0,"");
+netState(); renderAll(); drawClock(0,"");
 </script>
 </body>
 </html>
