@@ -1219,6 +1219,7 @@ function vMe() {
   <h2>Synchroniser avec Santé</h2>
   <p>Ton iPhone envoie sommeil, cœur au repos, variabilité, poids et calories actives à l'appli grâce à un Raccourci. Le guide complet est dans le fichier RACCOURCIS-SANTE.md.</p>
   <div class="row wrap" style="margin-top:8px"><button class="btn primary" data-act="pasteHealth">Coller mes données Santé</button><button class="btn" data-act="syncHealth">Lancer le Raccourci</button></div>
+  ${syncBlock()}
   <details><summary>Coller à la main</summary><div class="field"><textarea class="in" id="pasteBox" rows="4" style="padding:12px;min-height:90px" placeholder='{"sleep":7.5,"rhr":58,"weight":86.4}'></textarea></div><button class="btn sm" data-act="pasteGo">Importer ce texte</button></details>
   <p class="small" style="margin-top:8px">${lastImp ? "Dernière donnée enregistrée : " + esc(dateLong(lastImp)) + "." : "Aucune donnée pour l'instant."} Installée sur l'écran d'accueil, l'appli ne partage pas sa mémoire avec Safari : utilise « Coller mes données Santé » (le Raccourci copie les données, puis tu ouvres l'appli).</p>
   <h2>Rappels sur ton calendrier</h2>
@@ -1246,6 +1247,41 @@ IN.prof = el => {
   if (el.type === "number") { v = parseInt(v, 10); if (!(v > 0)) return; }
   S.profile[k] = v; save();
 };
+
+/* ---------- Synchronisation automatique via le relais Santé (option) ---------- */
+const SYNCKEY = "hormese_sync_v1"; let SY = { url: "", token: "", last: 0, msg: "" };
+try { SY = Object.assign(SY, JSON.parse(localStorage.getItem(SYNCKEY)) || {}); } catch (e) {}
+const saveSY = () => { try { localStorage.setItem(SYNCKEY, JSON.stringify(SY)); } catch (e) {} };
+let syncBusy = false;
+async function syncPull(manual) {
+  if (!SY.url || !SY.token || syncBusy) { if (manual && !SY.url) toast("Renseigne d'abord le relais Santé dans Moi."); return; }
+  if (!manual && Date.now() - SY.last < 60000) return;
+  syncBusy = true;
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(SY.url.replace(/\/+$/, "") + "/sante", { headers: { "X-Token": SY.token }, signal: ctl.signal, cache: "no-store" });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "erreur " + r.status);
+    let n = 0, newest = null;
+    Object.keys(j.days || {}).sort().forEach(d => { const o = Object.assign({}, j.days[d], { date: d }); if (importHealth(o)) { n++; newest = d; } });
+    SY.last = Date.now(); SY.msg = n ? "Dernière synchro : " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ", " + n + " jour" + (n > 1 ? "s" : "") + " reçu" + (n > 1 ? "s" : "") + "." : "Connecté, aucune donnée reçue pour l'instant.";
+    saveSY(); if (manual) toast(SY.msg); if (!S.live && !UI.playerOn && !$("#sheet").classList.contains("on")) render(false);
+  } catch (e) {
+    SY.msg = e.name === "AbortError" ? "Relais trop lent." : navigator.onLine ? "Synchro impossible : " + e.message : "Hors connexion.";
+    saveSY(); if (manual) toast(SY.msg);
+  } finally { clearTimeout(to); syncBusy = false; }
+}
+ACT.syncSave = () => { SY.url = $("#syUrl").value.trim(); SY.token = $("#syTok").value.trim(); SY.last = 0; saveSY(); syncPull(true); };
+ACT.syncNow = () => syncPull(true);
+ACT.syncOff = () => { SY = { url: "", token: "", last: 0, msg: "" }; saveSY(); render(); toast("Synchronisation désactivée."); };
+function syncBlock() {
+  return `<details ${SY.url ? "open" : ""}><summary>Synchronisation automatique (relais Santé)</summary>
+  <p style="margin:8px 0">Ton iPhone envoie sa santé à ton propre relais à chaque réveil, et l'appli la récupère toute seule à l'ouverture. Guide : RELAIS-SANTE.md.</p>
+  <div class="field"><label for="syUrl">Adresse du relais</label><input class="in" id="syUrl" inputmode="url" placeholder="https://…workers.dev" value="${esc(SY.url)}"></div>
+  <div class="field"><label for="syTok">Jeton</label><input class="in" id="syTok" type="password" autocomplete="off" value="${esc(SY.token)}"></div>
+  <div class="row wrap"><button class="btn primary" data-act="syncSave">Enregistrer et tester</button>${SY.url ? `<button class="btn" data-act="syncNow">Synchroniser</button><button class="btn ghost" data-act="syncOff">Désactiver</button>` : ""}</div>
+  ${SY.msg ? `<p class="small" style="margin-top:8px">${esc(SY.msg)}</p>` : ""}</details>`;
+}
 
 /* ============ INTERFACE : lecteur de séance, feuilles, actions, démarrage ============ */
 const REST = { on: false };
@@ -1467,7 +1503,7 @@ function applyHealthText(txt) {
   const r = importHealth(o); if (!r) { toast("Aucune donnée Santé reconnue."); return false; }
   award("import|" + r.d, 5); render(); toast("Données Santé importées (" + Object.keys(r.out).length + " valeurs)."); return true;
 }
-ACT.syncHealth = () => { location.href = "shortcuts://run-shortcut?name=HormeseSync"; };
+ACT.syncHealth = () => { if (SY.url) { syncPull(true); return; } location.href = "shortcuts://run-shortcut?name=HormeseSync"; };
 ACT.pasteHealth = async () => { try { applyHealthText(await navigator.clipboard.readText()); } catch (e) { toast("Presse-papiers refusé : colle le texte à la main dans le champ."); const b = $("#pasteBox"); if (b) b.closest("details").open = true; } };
 ACT.pasteGo = () => { applyHealthText($("#pasteBox").value); };
 function readUrl() {
@@ -1601,6 +1637,8 @@ function init() {
   render(false);
   if (S.live) { if (S.live.idx >= 0 || S.live.items.some(i => i.sets.some(s => s.done))) { /* séance en cours : reprise proposée sur l'écran Aujourd'hui */ } }
   if (!S.seen.welcome) welcomeSheet();
+  syncPull(false);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncPull(false); });
 }
 
 init();</script></body></html>
